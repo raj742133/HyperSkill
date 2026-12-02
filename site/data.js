@@ -6,7 +6,7 @@ window.HS = {
   "adoptItems": 0,
   "slots": 42,
   "providers": 38,
-  "tests": 412,
+  "tests": 423,
   "packs": 17,
   "picks": 822
  },

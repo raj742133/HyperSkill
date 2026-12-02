@@ -167,5 +167,72 @@ class CommandTests(Repo):
             self.assertIn(need, t)
 
 
+class RealWorldTests(unittest.TestCase):
+    """Cases found by running adopt mode on real public repositories."""
+
+    def make(self):
+        d = tempfile.mkdtemp(prefix="hs-adopt-rw-")
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        sh(d, "git", "init", "-q")
+        return d
+
+    def commit(self, d):
+        sh(d, "git", "-c", "user.email=a@b.c", "-c", "user.name=t", "add", "-A")
+        sh(d, "git", "-c", "user.email=a@b.c", "-c", "user.name=t", "commit", "-qm", "x")
+
+    def ids(self, r):
+        return {x["id"]: x for x in r["risks"]}
+
+    def test_secret_shaped_text_in_a_top_level_test_folder_is_not_reported(self):
+        d = self.make()
+        write(d, "src/app.js", "module.exports = 1;\n")
+        write(d, "test/cache.js", "const k = '%s';\n" % FAKE_KEY)
+        self.commit(d)
+        self.assertNotIn("secrets", self.ids(A.scan(d)))
+
+    def test_the_same_text_in_source_is_still_reported(self):
+        d = self.make()
+        write(d, "src/app.js", "const k = '%s';\n" % FAKE_KEY)
+        self.commit(d)
+        self.assertEqual(self.ids(A.scan(d))["secrets"]["severity"], "high")
+
+    def test_hyperskills_own_files_do_not_make_the_tree_dirty(self):
+        d = self.make()
+        write(d, "a.py", "x = 1\n")
+        self.commit(d)
+        write(d, ".hyperskill/state.json", "{}")
+        write(d, "docs/adopt/inventory.md", "x")
+        self.assertNotIn("dirty-tree", self.ids(A.scan(d)))
+        write(d, "b.py", "y = 2\n")
+        self.assertIn("dirty-tree", self.ids(A.scan(d)))
+
+    def test_thin_tests_compares_test_code_with_application_code_not_file_counts(self):
+        d = self.make()
+        write(d, "src/a.py", "\n".join("a%d = %d" % (i, i) for i in range(1000)))
+        write(d, "tests/test_a.py", "\n".join("def test_%d(): pass" % i for i in range(400)))
+        self.commit(d)
+        self.assertNotIn("thin-tests", self.ids(A.scan(d)))
+        write(d, "src/b.py", "\n".join("b%d = %d" % (i, i) for i in range(3000)))
+        self.commit(d)
+        self.assertIn("thin-tests", self.ids(A.scan(d)))
+
+    def test_a_tracked_env_file_with_only_plain_settings_is_a_warning_not_an_alarm(self):
+        d = self.make()
+        write(d, "a.py", "x = 1\n")
+        write(d, ".env", "TERMINAL_WIDTH=80\n")
+        self.commit(d)
+        self.assertEqual(self.ids(A.scan(d))["env-committed"]["severity"], "medium")
+        write(d, ".env", "API_TOKEN=abc\n")
+        self.commit(d)
+        self.assertEqual(self.ids(A.scan(d))["env-committed"]["severity"], "high")
+
+    def test_an_env_file_inside_a_test_folder_is_ignored(self):
+        d = self.make()
+        write(d, "a.py", "x = 1\n")
+        write(d, "tests/apps/.env", "A=1\n")
+        self.commit(d)
+        self.assertNotIn("env-committed", self.ids(A.scan(d)))
+
+
 if __name__ == "__main__":
     unittest.main()

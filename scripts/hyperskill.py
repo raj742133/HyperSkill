@@ -617,7 +617,8 @@ def cmd_e2e(args):
         for k in skipped:
             print("kept " + k.replace(os.sep, "/") + " (already there)")
         print("next, run these yourself (HyperSkill installs nothing): " + " && ".join(e2emod.INSTALL))
-        print("then replace each test.fixme in e2e/critical-flows.spec.js with a real test, and run: hyperskill.py e2e run")
+        spec = "e2e/critical-flows.spec.cjs" if os.path.exists(os.path.join(args.root, "e2e", "critical-flows.spec.cjs")) else "e2e/critical-flows.spec.js"
+        print("then replace each test.fixme in %s with a real test, and run: hyperskill.py e2e run" % spec)
     elif what == "run":
         rec = e2emod.run(args.root, args.grep)
         print("end-to-end tests: " + rec["verdict"])
