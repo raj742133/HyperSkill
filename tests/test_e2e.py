@@ -129,6 +129,16 @@ class SetupTests(Base):
 
 @unittest.skipUnless(HAVE_PW, "needs Node, Playwright and a browser on this machine")
 class RealRunTests(Base):
+    def test_the_starter_runs_in_an_esm_package(self):
+        self.install_playwright()
+        with open(os.path.join(self.d, "package.json"), "w") as f:
+            json.dump({"name": "esm", "type": "module"}, f)
+        tracker(self.d, "e2e", "init")
+        url = self.serve('<!doctype html><title>Demo</title><a href="#x">go</a><p>hi</p>')
+        r = tracker(self.d, "e2e", "run", env={"E2E_BASE_URL": url}, check=False)
+        rec = E.last(self.d)
+
+        self.assertEqual((rec["passed"], rec["failed"]), (6, 0), r.stdout + str(rec))
     def test_a_real_playwright_run_is_green_incomplete_or_failing_as_it_should_be(self):
         self.install_playwright()
         tracker(self.d, "e2e", "init")
@@ -154,6 +164,44 @@ class RealRunTests(Base):
         self.assertEqual(rec["verdict"], "failing")
         self.assertTrue(any("a broken promise" in f["title"] for f in rec["failing"]))
         self.assertIsNone(E.evidence(rec))
+
+
+class ProjectKindTests(unittest.TestCase):
+    """Found by running `e2e init` in real repositories."""
+
+    def project(self, pkg=None, files=()):
+        d = tempfile.mkdtemp(prefix="hs-e2e-kind-")
+        self.addCleanup(shutil.rmtree, d, ignore_errors=True)
+        if pkg is not None:
+            with open(os.path.join(d, "package.json"), "w") as f:
+                json.dump(pkg, f)
+        for fn in files:
+            open(os.path.join(d, fn), "w").close()
+        return d
+
+    def test_an_esm_package_gets_cjs_files_so_require_works(self):
+        d = self.project({"name": "x", "type": "module"})
+        copied, _ = E.init(d)
+        self.assertIn("playwright.config.cjs", copied)
+        self.assertTrue(os.path.exists(os.path.join(d, "e2e", "critical-flows.spec.cjs")))
+        self.assertFalse(os.path.exists(os.path.join(d, "playwright.config.js")))
+
+    def test_a_commonjs_package_gets_js_files(self):
+        d = self.project({"name": "x"})
+        copied, _ = E.init(d)
+        self.assertIn("playwright.config.js", copied)
+
+    def test_an_existing_config_of_any_kind_is_not_duplicated(self):
+        d = self.project({"name": "x"}, files=["playwright.config.ts"])
+        copied, skipped = E.init(d)
+        self.assertNotIn("playwright.config.js", copied)
+        self.assertIn("playwright.config.js", skipped)
+
+    def test_a_broken_package_json_does_not_crash_init(self):
+        d = self.project()
+        with open(os.path.join(d, "package.json"), "w") as f:
+            f.write("{not json")
+        E.init(d)
 
 
 class DashboardTests(Base):

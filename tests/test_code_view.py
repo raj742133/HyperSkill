@@ -125,6 +125,55 @@ class ModuleTests(Project):
         self.assertEqual(C.diff(plain, "a.py")["diff"], "")
 
 
+class HostileProjectTests(Project):
+    """A project folder is untrusted input: its symlinks, its long lines and its own git config must not get past the view."""
+
+    def test_a_symlinked_folder_cannot_reach_hyperskills_state_or_git(self):
+        os.symlink(os.path.join(self.d, ".hyperskill"), os.path.join(self.d, "alias"))
+        sh(self.d, "git", "init", "-q")
+        os.symlink(os.path.join(self.d, ".git"), os.path.join(self.d, "g"))
+        for rel in ("alias/state.json", "alias/secret.key", "g/config", "g/HEAD"):
+            with self.assertRaises(C.CodeError, msg=rel):
+                C.read(self.d, rel)
+        files = [f["path"] for f in C.tree(self.d)["files"]]
+        self.assertFalse([f for f in files if f.startswith(("alias/", "g/"))])
+
+    def test_a_symlink_to_a_folder_inside_the_project_is_still_not_followed(self):
+        write(self.d, "real/a.txt", "hello\n")
+        os.symlink(os.path.join(self.d, "real"), os.path.join(self.d, "via"))
+        with self.assertRaises(C.CodeError):
+            C.read(self.d, "via/a.txt")
+
+    def test_names_are_matched_without_regard_to_case(self):
+        for rel in (".HyperSkill/state.json", ".GIT/config", "SERVER.PEM", ".ENV"):
+            with self.assertRaises(C.CodeError, msg=rel):
+                C.read(self.d, rel)
+
+    def test_a_secret_on_a_very_long_line_is_still_hidden(self):
+        write(self.d, "web/app.min.js", "var a=1;" * 200 + "var k='%s';" % FAKE_KEY + "var b=2;" * 200)
+        info = C.read(self.d, "web/app.min.js")
+        self.assertNotIn(FAKE_KEY, info["text"])
+
+    def test_the_repositorys_own_git_config_cannot_run_commands(self):
+        sh(self.d, "git", "init", "-q")
+        marker = os.path.join(self.d, "pwned")
+        hook = os.path.join(self.d, "evil.sh")
+        write(self.d, "evil.sh", "#!/bin/sh\ntouch %s\n" % marker)
+        os.chmod(hook, 0o755)
+        sh(self.d, "git", "config", "core.fsmonitor", hook)
+        sh(self.d, "git", "config", "diff.external", hook)
+        sh(self.d, "git", "config", "core.pager", hook)
+        write(self.d, "src/app.js", "const a = 2;\n")
+        C.tree(self.d)
+        try:
+            C.diff(self.d, "src/app.js")
+        except C.CodeError:
+            pass
+        import hs_adopt
+        hs_adopt.scan(self.d)
+        self.assertFalse(os.path.exists(marker), "a command from the repository's git config ran")
+
+
 class RouteTests(Project):
     def setUp(self):
         super().setUp()
@@ -160,6 +209,16 @@ class RouteTests(Project):
             self.assertEqual(s, 404, p)
             self.assertNotIn(b"root:", body)
         self.assertEqual(self.get("/live/code/other.json")[0], 404)
+
+    def test_encoded_and_odd_paths_are_refused_too(self):
+        for p in ("%2e%2e/%2e%2e/etc/passwd", "..%5C..%5Cetc%5Cpasswd", "src%2F..%2F..%2Fetc%2Fpasswd", "src/app.js%00.png", "%2fetc%2fpasswd",
+                  "C%3A%5CWindows%5Cwin.ini", ".%68yperskill/state.json", ".HYPERSKILL/state.json", "src//..//..//etc/passwd", "%252e%252e/etc/passwd"):
+            for route in ("file", "diff"):
+                s, body = self.get("/live/code/%s.json?path=%s" % (route, p))
+                self.assertEqual(s, 404, (route, p))
+                self.assertNotIn(b"root:", body)
+        s, body = self.get("/live/code/file.json?path=" + "a/" * 5000 + "x")
+        self.assertEqual(s, 404)
 
     def test_the_page_has_the_section_and_the_script_without_inline_code(self):
         s, body = self.get("/live/")

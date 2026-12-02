@@ -35,20 +35,35 @@ def binary(root):
     return None
 
 
+def _is_esm(root):
+    try:
+        with open(os.path.join(root, "package.json"), encoding="utf-8") as f:
+            return json.load(f).get("type") == "module"
+    except (OSError, ValueError, AttributeError):
+        return False
+
+
 def init(root):
-    """Copy the starter into the project without overwriting anything. Returns (copied, skipped)."""
+    """Copy the starter into the project without overwriting anything. Returns (copied, skipped).
+
+    The starter uses require(), which fails in a package marked "type": "module", so there the files are written as .cjs.
+    A project that already has any Playwright config keeps it: a second config would make Playwright pick one at random.
+    """
     copied, skipped = [], []
+    cjs = _is_esm(root)
+    have_config = any(os.path.exists(os.path.join(root, c)) for c in CONFIGS)
     for dirpath, _, files in os.walk(TEMPLATE):
         for fn in sorted(files):
             src = os.path.join(dirpath, fn)
             rel = os.path.relpath(src, TEMPLATE)
-            dst = os.path.join(root, rel)
-            if os.path.exists(dst):
-                skipped.append(rel)
+            out = re.sub(r"\.js$", ".cjs", rel) if cjs and rel.endswith(".js") else rel
+            dst = os.path.join(root, out)
+            if os.path.exists(dst) or (fn.startswith("playwright.config.") and have_config):
+                skipped.append(out)
                 continue
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copyfile(src, dst)
-            copied.append(rel)
+            copied.append(out)
     return copied, skipped
 
 
@@ -113,14 +128,16 @@ def run(root, grep=None, timeout=TIMEOUT):
     elif not exe:
         rec["error"] = "Playwright is not installed in this project. Run: " + " && ".join(INSTALL)
     if "error" not in rec:
-        cmd = [exe, "test", "--reporter=json"] + (["--grep", grep] if grep else [])
+        cmd = [exe, "test", "--reporter=json"] + (["--grep=" + grep] if grep else [])
         try:
             r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, CI="1"))
             m = re.search(r"\{.*\}", r.stdout, re.S)
             if m:
                 rec.update(summarise(json.loads(m.group(0))))
             else:
-                rec["error"] = ("no test report: " + (r.stderr.strip().splitlines() or ["the runner printed nothing"])[-1])[:240]
+                lines = [l.strip() for l in (r.stderr + "\n" + r.stdout).splitlines() if l.strip()]
+                best = next((l for l in lines if re.match(r"(Error|TypeError|SyntaxError|ReferenceError)\b", l)), None) or (lines[0] if lines else "the runner printed nothing")
+                rec["error"] = ("no test report: " + re.sub(r"\x1b\[[0-9;]*m", "", best))[:240]
             rec["exit_code"] = r.returncode
         except subprocess.TimeoutExpired:
             rec["error"] = "timed out after %d s" % timeout

@@ -53,9 +53,47 @@ SECRET_PATTERNS = [
 BIG_FILE_LINES = 800
 
 
+def _in_test_path(rel):
+    """True when any folder in the path is a test folder (tests/, test/, __tests__/, spec/, fixtures/ ...)."""
+    parts = os.path.normpath(rel).split(os.sep)[:-1]
+    return any(p in TEST_DIRS or p in ("fixtures", "fixture", "testdata", "test_apps") for p in parts)
+
+
+def _envfile_has_values(root, rel):
+    """True when a tracked env file sets a value that is not obviously a harmless setting (a secret-ish name or a long token)."""
+    t = _read(os.path.join(root, rel), 20000) or ""
+    for line in t.splitlines():
+        m = re.match(r"\s*(?:export\s+)?([A-Za-z0-9_]+)\s*=\s*(.+)$", line)
+        if m and (re.search(r"KEY|SECRET|TOKEN|PASS|PRIVATE|CREDENTIAL|DATABASE_URL|DSN", m.group(1), re.I) or len(m.group(2).strip("'\" ")) >= 24):
+            return True
+    return False
+
+
+def _own_path(rel):
+    """HyperSkill's own working files do not make a project 'dirty'."""
+    rel = rel.replace("\\", "/")
+    return rel.startswith((".hyperskill/", "docs/adopt/")) or rel in (".hyperskill", "docs/adopt")
+
+
+# A project folder is untrusted input. git reads that folder's own .git/config, which can name programs to run
+# (core.fsmonitor, diff.external, textconv, hooks), so every call turns those off and stays read-only.
+GIT_SAFE = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=", "-c", "core.pager=cat",
+            "-c", "protocol.ext.allow=never", "-c", "core.sshCommand=false", "-c", "core.askPass=", "--no-optional-locks"]
+
+
+def git_cmd(root, *args):
+    return ["git"] + GIT_SAFE + ["-C", root] + list(args)
+
+
+def git_env():
+    env = {k: v for k, v in os.environ.items() if k != "GIT_EXTERNAL_DIFF"}
+    env.update(GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_PAGER="cat")
+    return env
+
+
 def _git(root, *args):
     try:
-        r = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True, timeout=30)
+        r = subprocess.run(git_cmd(root, *args), capture_output=True, text=True, timeout=30, env=git_env())
     except (OSError, subprocess.TimeoutExpired):
         return None
     return r.stdout.strip() if r.returncode == 0 else None
@@ -97,6 +135,7 @@ def _py_deps(text):
 def scan(root):
     root = os.path.abspath(root)
     files, langs, top, big, todos = [], {}, {}, [], 0
+    test_lines = 0
     manifests, lockfiles, ci, docs, secrets, test_files, test_dirs = [], [], [], {}, [], [], set()
     frameworks, scripts, dep_names = set(), {}, set()
     notes = []
@@ -127,6 +166,9 @@ def scan(root):
             t = top.setdefault(first, {"files": 0, "lines": 0})
             t["files"] += 1
             t["lines"] += lines
+            is_test = bool(TEST_FILE.match(fn)) or _in_test_path(rel)
+            if is_test and lang in CODE_LANGS:
+                test_lines += lines
             if text is not None and lang in CODE_LANGS:
                 if lines >= BIG_FILE_LINES:
                     big.append((rel, lines))
@@ -172,7 +214,7 @@ def scan(root):
                         continue
                     for kind, rx in SECRET_PATTERNS:
                         if rx.search(line):
-                            if "example" in fn.lower() or "sample" in fn.lower() or "fixture" in rel.lower() or "/test" in rel.lower():
+                            if "example" in fn.lower() or "sample" in fn.lower() or is_test or "fixture" in rel.lower():
                                 break
                             secrets.append({"file": rel, "line": n, "kind": kind})
                             break
@@ -194,23 +236,24 @@ def scan(root):
         git["branch"] = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
         git["commits"] = int(_git(root, "rev-list", "--count", "HEAD") or 0)
         git["last_commit"] = _git(root, "log", "-1", "--format=%cs")
-        git["uncommitted_files"] = len((_git(root, "status", "--porcelain") or "").splitlines())
+        git["uncommitted_files"] = len([l for l in (_git(root, "status", "--porcelain", "-uall") or "").splitlines() if not _own_path(l[3:].strip().strip('"'))])
         sl = _git(root, "shortlog", "-sn", "--all", "HEAD") or ""
         git["contributors"] = len(sl.splitlines())
-    env_tracked = sorted(f for f in tracked_set if os.path.basename(f).startswith(".env") and not f.endswith((".example", ".sample", ".template")))
+    env_tracked = sorted(f for f in tracked_set if os.path.basename(f).startswith(".env") and not f.endswith((".example", ".sample", ".template")) and not _in_test_path(f))
     modules_tracked = any(f.startswith("node_modules/") for f in tracked_set)
     big.sort(key=lambda x: -x[1])
     test_files = sorted(set(test_files))
     runner = [s for s in sorted({FRAMEWORK_DEPS[d] for d in dep_names if d in FRAMEWORK_DEPS} & {"Jest", "Vitest", "Mocha", "pytest", "Playwright", "Cypress"})]
     code_lines = sum(v["lines"] for k, v in langs.items() if k in CODE_LANGS)
+    app_lines = max(code_lines - test_lines, 0)
     risks = []
 
     def risk(sev, rid, text, evidence=None):
         risks.append({"severity": sev, "id": rid, "text": text, "evidence": evidence or []})
     if not test_files:
         risk("high", "no-tests", "No test files were found, so there is nothing that says today's behaviour is right. Pin behaviour before restructuring.")
-    elif code_lines and len(test_files) * 400 < code_lines:
-        risk("medium", "thin-tests", "%d test files for about %d lines of code: restructuring will outrun the tests." % (len(test_files), code_lines))
+    elif app_lines and test_lines * 5 < app_lines:
+        risk("medium", "thin-tests", "%d test files hold about %d lines against %d lines of application code: restructuring will outrun the tests." % (len(test_files), test_lines, app_lines))
     if not ci:
         risk("medium", "no-ci", "No CI configuration found: nothing blocks a broken change.")
     if manifests and not lockfiles:
@@ -218,7 +261,7 @@ def scan(root):
     if secrets:
         risk("high", "secrets", "%d line(s) look like secrets in source (see inventory.json for file and line; the values were not read out). Rotate them if they are real." % len(secrets), [f"{s['file']}:{s['line']} ({s['kind']})" for s in secrets[:10]])
     if env_tracked:
-        risk("high", "env-committed", "An environment file is tracked by git: " + ", ".join(env_tracked[:5]) + ". Treat its contents as leaked.", env_tracked[:5])
+        risk("high" if any(_envfile_has_values(root, f) for f in env_tracked) else "medium", "env-committed", "An environment file is tracked by git: " + ", ".join(env_tracked[:5]) + ". If it holds real values, treat them as leaked.", env_tracked[:5])
     if modules_tracked:
         risk("medium", "node-modules-committed", "node_modules is tracked by git: the repository carries third-party code and will be slow to clone.")
     if "readme" not in docs:
