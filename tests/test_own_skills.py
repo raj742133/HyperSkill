@@ -43,14 +43,14 @@ class Wiring(Tmp):
             out = json.loads(py(TRACKER, "integrations", "resolve", slot, "--json", cwd=self.d).stdout or "{}")
             self.assertEqual(out.get("use"), want, slot)
 
-    def test_each_provider_says_where_it_came_from_and_what_is_untested(self):
+    def test_each_provider_says_where_it_came_from_and_how_it_was_tested(self):
         reg = json.load(open(os.path.join(ROOT, "skills", "hyperskill", "integrations.json"), encoding="utf-8"))
         for pid in ("hs-watch", "hs-convert", "hs-logo"):
             p = reg["providers"][pid]
             self.assertTrue(p["builtin"] and p["policy"] == "recommended")
             self.assertIn("no code copied", p["vetted"], pid)
             self.assertTrue(p["risks"])
-        self.assertIn("untested", reg["providers"]["hs-convert"]["vetted"])
+        self.assertIn("pandoc", reg["providers"]["hs-convert"]["vetted"])
 
 
 @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe") and os.path.isfile(CLIP), "needs ffmpeg and the demo clip")
@@ -158,6 +158,27 @@ class OfficeConvertTests(Tmp):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         with open(os.path.join(self.d, "e.png"), "rb") as f:
             self.assertEqual(f.read(4), b"\x89PNG")
+
+
+@unittest.skipUnless(shutil.which("pandoc"), "needs pandoc")
+class PandocConvertTests(Tmp):
+    def test_text_documents_convert_in_both_directions(self):
+        md = self.write("a.md", "# Title\n\nSome *text*\n\n- one\n- two\n")
+        for to, magic in (("html", b"<!DOCTYPE html"), ("docx", b"PK"), ("epub", b"PK"), ("txt", b"Title")):
+            r = py(CONVERT, "run", md, to)
+            self.assertEqual(r.returncode, 0, to + r.stdout + r.stderr)
+            self.assertTrue(open(os.path.join(self.d, "a." + to), "rb").read().lstrip().startswith(magic), to)
+        page = self.write("p.html", "<html><body><h1>Hello</h1><p>converter</p></body></html>")
+        r = py(CONVERT, "run", page, "md")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn("# Hello", open(os.path.join(self.d, "p.md"), encoding="utf-8").read())
+
+    def test_a_pdf_without_a_pdf_engine_says_what_to_do_instead_of_failing_late(self):
+        if any(shutil.which(e) for e in ("pdflatex", "xelatex", "lualatex", "tectonic", "wkhtmltopdf", "weasyprint", "typst")):
+            self.skipTest("a PDF engine is installed here")
+        r = py(CONVERT, "run", self.write("b.md", "# x\n"), "pdf")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("convert to html first", r.stdout)
 
 
 class LogoTests(Tmp):
