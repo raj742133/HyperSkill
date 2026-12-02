@@ -21,7 +21,6 @@
 **Known limits**
 
 - Windows and macOS have never been run on a real machine; the repository's hosted CI has never started.
-- The pandoc route of `hs-convert` is untested.
 - Third-party skill text is scanned for risky patterns, not audited line by line.
 
 ## 0.1.0

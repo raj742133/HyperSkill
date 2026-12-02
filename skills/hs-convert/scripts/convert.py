@@ -30,7 +30,9 @@ PANDOC_IN = {"md", "markdown", "html", "htm", "docx", "odt", "epub", "rst", "txt
 PANDOC_OUT = {"md", "html", "docx", "odt", "epub", "rst", "txt", "pdf", "tex"}
 PDF_IMG = {"png", "jpg", "jpeg"}
 
-PANDOC_NAME = {"md": "gfm", "txt": "plain", "html": "html5"}
+PANDOC_IN_NAME = {"md": "gfm", "markdown": "gfm", "txt": "markdown", "tex": "latex", "htm": "html"}
+PANDOC_OUT_NAME = {"md": "gfm", "txt": "plain", "html": "html5", "tex": "latex"}
+PDF_ENGINES = ("pdflatex", "xelatex", "lualatex", "tectonic", "wkhtmltopdf", "weasyprint", "typst")
 
 
 def ext(path_or_ext):
@@ -68,7 +70,7 @@ def route(src, dst):
         out.append(("pdftoppm", "first page of a PDF as an image"))
     if s in OFFICE_IN and d in OFFICE_OUT and s != d:
         out.append(("libreoffice", "office document"))
-    if s in PANDOC_IN and d in PANDOC_OUT and s != d:
+    if s in PANDOC_IN and d in PANDOC_OUT and s != d and (d != "pdf" or have(*PDF_ENGINES)):   # pandoc makes PDFs only through another program
         out.append(("pandoc", "text document"))
     return out
 
@@ -111,7 +113,7 @@ def build(engine, exe, src, dst, o):
         return [exe, "--headless", "--norestore", "-env:UserInstallation=file://%s" % o["profile"], "--convert-to", d,
                 "--outdir", os.path.dirname(dst), src]
     if engine == "pandoc":
-        c = [exe, "-f", PANDOC_NAME.get(s, s), "-t", PANDOC_NAME.get(d, d), "-o", dst]
+        c = [exe, "-f", PANDOC_IN_NAME.get(s, s), "-t", "pdf" if d == "pdf" else PANDOC_OUT_NAME.get(d, d), "-o", dst]
         if d in ("html", "epub"):
             c.insert(1, "--standalone")
         return c + [src]
@@ -121,6 +123,8 @@ def build(engine, exe, src, dst, o):
 def choose(src, dst):
     eng = engines()
     options = route(src, dst)
+    if not options and ext(dst) == "pdf" and ext(src) in PANDOC_IN and shutil.which("pandoc"):
+        return None, "pandoc cannot make a PDF without another program (pdflatex, xelatex, wkhtmltopdf, weasyprint or typst): convert to html first, then html to pdf with LibreOffice, or install one of those", []
     if not options:
         return None, "no route from .%s to .%s in this tool" % (ext(src), ext(dst)), []
     for name, why in options:

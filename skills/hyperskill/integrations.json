@@ -872,7 +872,7 @@
         ]
       },
       "provides": "Converts files with the tools already installed (ImageMagick, ffmpeg, LibreOffice, pandoc, pdftoppm): chooses the tool, builds the command without a shell, never overwrites, deletes failed output.",
-      "vetted": "2026-10-24: written for this project, after reading Filee's README and format list (MIT); no code copied. Image, video, PDF and (since 2026-11-16) LibreOffice document routes are exercised by real conversions in the test suite; the pandoc route is untested because pandoc is not installed on the build machine.",
+      "vetted": "2026-10-24: written for this project, after reading Filee's README and format list (MIT); no code copied. Image, video, PDF, LibreOffice document and pandoc text routes are exercised by real conversions in the test suite. Testing the pandoc route found two bugs (HTML as an input format, and PDF output needing a LaTeX or similar engine), both fixed.",
       "risks": [
         "converting untrusted documents and images runs complex parsers: use a throwaway folder and only when needed",
         "lossy formats lose quality each time: convert from the original",
