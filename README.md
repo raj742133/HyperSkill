@@ -227,6 +227,8 @@ Then, in a project:
 | `/hyperskill-convert <file> <format>` | Convert a file with the tools you already have, with hs-convert |
 | `/hyperskill-logo <what for>` | Design or fix a logo and its icon set, with hs-logo |
 
+**More:** [Quickstart](docs/quickstart.md) · [Troubleshooting](docs/troubleshooting.md) · [Uninstall](docs/uninstall.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Releasing](RELEASING.md)
+
 Requires Python 3 (standard library only) for the tracker and the dashboard. The launch phase also needs Node 22+, FFmpeg and, for speech-timed video, whisper-cpp. Some bundled skills need their own tools when you use them (Sitewright: Node and Chromium; /watch: ffmpeg and yt-dlp; HyperFrames: its CLI via `npx`).
 
 The tracker can be used on its own:
