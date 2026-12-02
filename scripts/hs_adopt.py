@@ -75,9 +75,25 @@ def _own_path(rel):
     return rel.startswith((".hyperskill/", "docs/adopt/")) or rel in (".hyperskill", "docs/adopt")
 
 
+# A project folder is untrusted input. git reads that folder's own .git/config, which can name programs to run
+# (core.fsmonitor, diff.external, textconv, hooks), so every call turns those off and stays read-only.
+GIT_SAFE = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "diff.external=", "-c", "core.pager=cat",
+            "-c", "protocol.ext.allow=never", "-c", "core.sshCommand=false", "-c", "core.askPass=", "--no-optional-locks"]
+
+
+def git_cmd(root, *args):
+    return ["git"] + GIT_SAFE + ["-C", root] + list(args)
+
+
+def git_env():
+    env = {k: v for k, v in os.environ.items() if k != "GIT_EXTERNAL_DIFF"}
+    env.update(GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0", GIT_PAGER="cat")
+    return env
+
+
 def _git(root, *args):
     try:
-        r = subprocess.run(["git", "-C", root] + list(args), capture_output=True, text=True, timeout=30)
+        r = subprocess.run(git_cmd(root, *args), capture_output=True, text=True, timeout=30, env=git_env())
     except (OSError, subprocess.TimeoutExpired):
         return None
     return r.stdout.strip() if r.returncode == 0 else None

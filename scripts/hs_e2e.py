@@ -128,7 +128,7 @@ def run(root, grep=None, timeout=TIMEOUT):
     elif not exe:
         rec["error"] = "Playwright is not installed in this project. Run: " + " && ".join(INSTALL)
     if "error" not in rec:
-        cmd = [exe, "test", "--reporter=json"] + (["--grep", grep] if grep else [])
+        cmd = [exe, "test", "--reporter=json"] + (["--grep=" + grep] if grep else [])
         try:
             r = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=timeout, env=dict(os.environ, CI="1"))
             m = re.search(r"\{.*\}", r.stdout, re.S)

@@ -12,6 +12,7 @@ import hs_activity as activity
 import hs_adopt as adopt
 
 SKIP_DIRS = adopt.SKIP_DIRS | {".hyperskill", ".git"}
+SKIP_LOWER = {d.lower() for d in SKIP_DIRS}
 MAX_TREE = 4000
 MAX_FILE = 512 * 1024
 MAX_DIFF = 400 * 1024
@@ -25,7 +26,7 @@ class CodeError(Exception):
 
 def _git(root, *args, limit=MAX_DIFF):
     try:
-        r = subprocess.run(["git", "-C", root] + list(args), capture_output=True, timeout=20)
+        r = subprocess.run(adopt.git_cmd(root, *args), capture_output=True, timeout=20, env=adopt.git_env())
     except (OSError, subprocess.TimeoutExpired):
         return None
     if r.returncode not in (0, 1):
@@ -41,25 +42,28 @@ def safe(root, rel):
     parts = [p for p in re.split(r"[\\/]+", rel) if p not in ("", ".")]
     if ".." in parts or not parts:
         raise CodeError("not a project path")
-    if any(p in SKIP_DIRS for p in parts[:-1]) or parts[0] in SKIP_DIRS:
+    if any(p.lower() in SKIP_LOWER for p in parts[:-1]) or parts[0].lower() in SKIP_LOWER:
         raise CodeError("that folder is not shown")
     if SECRET_NAMES.search(parts[-1]):
         raise CodeError("that file usually holds secrets and is not shown")
     full = os.path.join(root_real, *parts)
+    walk = root_real
+    for part in parts:                      # a symlink at ANY level could point at .hyperskill, .git or outside the project
+        walk = os.path.join(walk, part)
+        if os.path.islink(walk):
+            raise CodeError("symlinks are not followed")
     real = os.path.realpath(full)
     if os.path.commonpath([real, root_real]) != root_real:
         raise CodeError("that path leaves the project")
     if not os.path.isfile(real):
         raise CodeError("no such file")
-    if os.path.islink(full):
-        raise CodeError("symlinks are not followed")
     return "/".join(parts), real
 
 
 def _mask(text):
     out = []
     for line in text.split("\n"):
-        if len(line) < 800 and any(rx.search(line) for _, rx in adopt.SECRET_PATTERNS):
+        if any(rx.search(line[:200000]) for _, rx in adopt.SECRET_PATTERNS):
             out.append(HIDDEN)
         else:
             out.append(line)
@@ -142,9 +146,9 @@ def diff(root, rel):
         rel, full = clean, None
     st = _status(root).get(rel, "")
     if st != "A":
-        out = _git(root, "diff", "HEAD", "--no-color", "--unified=3", "--", rel)
+        out = _git(root, "diff", "HEAD", "--no-color", "--no-ext-diff", "--no-textconv", "--unified=3", "--", rel)
         if out is None:
-            out = _git(root, "diff", "--no-color", "--unified=3", "--", rel) or ""
+            out = _git(root, "diff", "--no-color", "--no-ext-diff", "--no-textconv", "--unified=3", "--", rel) or ""
         return {"path": rel, "status": st or "unchanged", "diff": _mask(out)}
     if st == "A":                                   # new file: show it as all additions
         info = read(root, rel)
