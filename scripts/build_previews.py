@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the picture previews for the catalogue into site/live/previews/ (the videos come from capture_previews.mjs).
+"""Draw the picture previews for the catalogue into site/live/previews/.
 
   build_previews.py [--only GROUP]
 

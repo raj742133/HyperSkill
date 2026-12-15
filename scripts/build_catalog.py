@@ -3,15 +3,13 @@
 
   build_catalog.py [--check]
 
-Reads the bundled packs (Sitewright's own `--list` / `--list-effects`, every pack's skills, Impeccable's
-commands, Hyperfigure's examples) and the hand-written lists in catalog_data.py. `--check` exits 1 when the committed file is out of
-date. Needs node for the Sitewright listing. Standard library only.
+Reads the bundled packs (every pack's skills, Impeccable's commands, Hyperfigure's examples) and the hand-written lists in
+catalog_data.py. `--check` exits 1 when the committed file is out of date. Standard library only.
 """
 import glob
 import json
 import os
 import re
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,8 +18,6 @@ import catalog_data as data  # noqa: E402
 
 ROOT = os.path.normpath(os.path.join(HERE, ".."))
 OUT = os.path.join(ROOT, "skills", "hyperskill", "catalog.json")
-SW = os.path.join(ROOT, "packs", "sitewright", "skills", "sitewright")
-GALLERY = "https://sitewright-skill.vercel.app/#gallery"
 
 
 def slug(s):
@@ -38,108 +34,6 @@ def group(gid, title, source, blurb, mode, items, **kw):
     g = {"id": gid, "title": title, "source": source, "blurb": blurb, "mode": mode, "items": items}
     g.update(kw)
     return g
-
-
-def node(*args):
-    r = subprocess.run(["node", os.path.join(SW, "scripts", "scaffold.mjs"), *args], capture_output=True, text=True, timeout=60)
-    if r.returncode != 0:
-        sys.exit("sitewright %s failed: %s" % (" ".join(args), r.stderr.strip()[:300]))
-    return r.stdout
-
-
-# ---------------------------------------------------------------- Sitewright
-def sitewright_groups():
-    groups = []
-    # modules: "id  Name\n            desc\n            requires: x"
-    mods, cur = [], None
-    for line in node("--list").splitlines():
-        m = re.match(r"^(\w+)\s{2,}(.+)$", line)
-        if m and not line.startswith(" "):
-            cur = {"id": m.group(1), "name": m.group(2).strip()}
-            mods.append(cur)
-        elif cur is not None and line.strip().startswith("requires:"):
-            cur["requires"] = line.split(":", 1)[1].strip()
-        elif cur is not None and line.strip():
-            cur["desc"] = line.strip()
-    groups.append(group("sw-modules", "Sitewright: pages and features", "sitewright",
-                        "Whole slices of the site, each with its own pages, API routes and tables. Required modules are added for you.", "build",
-                        [item("sw-modules", m["name"], m.get("desc", ""), "product", "build", key=m["id"], cfg={"modules": m["id"]},
-                              tags=["needs " + m["requires"]] if m.get("requires", "-") != "-" else [], rec=m["id"] in ("landing", "signin"))
-                         for m in mods]))
-    out = node("--list-effects").splitlines()
-    sections, sec = {}, None
-    for line in out:
-        if re.match(r"^\S", line) and line.strip():
-            sec = line.split("   --")[0].split(":")[0].strip()
-            sections[sec] = []
-        elif sec and line.strip():
-            sections[sec].append(line)
-
-    def rows(title):
-        for key, lines in sections.items():
-            if key.startswith(title):
-                return lines
-        return []
-
-    def parse(lines, pat=r"^\s{2,}([\w-]+)\s+(.+)$"):
-        res = []
-        for ln in lines:
-            m = re.match(pat, ln)
-            if m:
-                res.append((m.group(1), m.group(2).strip()))
-        return res
-
-    def effect_group(gid, title, src_title, cfg_key, exclusive, blurb, phase="product"):
-        its = []
-        for eid, desc in parse(rows(src_title)):
-            its.append(item(gid, eid, desc, phase, "build", key=eid, cfg={cfg_key: eid}, exclusive=gid if exclusive else None,
-                            link=GALLERY))
-        return group(gid, title, "sitewright", blurb, "build", its, exclusive=exclusive)
-
-    groups.append(effect_group("sw-hero", "Sitewright: hero backgrounds", "Hero backgrounds", "heroBackground", True,
-                               "Pick one animated background for the landing hero. All are dependency-free code."))
-    groups.append(effect_group("sw-login", "Sitewright: sign-in backgrounds", "Sign-in backgrounds", "loginBackground", True,
-                               "Pick one background behind the sign-in card."))
-    groups.append(effect_group("sw-headline", "Sitewright: headline animations", "Headline animations", "headline", True, "Pick one way the main headline appears."))
-    groups.append(effect_group("sw-buttons", "Sitewright: button effects", "Buttons", "buttons", True, "Pick one micro-interaction for primary buttons."))
-    groups.append(effect_group("sw-cards", "Sitewright: card effects", "Cards", "cards", True, "Pick one effect for every card."))
-    groups.append(effect_group("sw-reveal", "Sitewright: scroll reveal", "Scroll reveal", "reveal", True, "Pick how landing sections come into view."))
-    groups.append(effect_group("sw-extras", "Sitewright: page extras", "Extras", "extras", False, "Small page-wide touches; pick any number."))
-    pres = []
-    for ln in rows("Presets"):
-        m = re.match(r"^\s{2,}([\w-]+)\s{2,}(.+)$", ln)
-        if m:
-            pres.append(item("sw-presets", m.group(1), m.group(2).strip().replace(" / ", " · "), "product", "build", key=m.group(1),
-                             cfg={"preset": m.group(1)}, exclusive="sw-presets", link=GALLERY))
-    groups.append(group("sw-presets", "Sitewright: ready-made looks", "sitewright",
-                        "A bundle of the choices above; anything you pick separately overrides it.", "build", pres, exclusive=True))
-    figs = []
-    sub = rows("Figures")
-    fig_lines = []
-    for ln in sub:
-        if ln.strip().startswith("Places"):
-            break
-        fig_lines.append(ln)
-    for fid, desc in parse(fig_lines, r"^\s{4}([\w-]+)\s{2,}(.+)$"):
-        figs.append(item("sw-figures", fid, desc, "product", "build", key=fid, cfg={"figure": fid}, link=GALLERY))
-    groups.append(group("sw-figures", "Sitewright: interactive line figures", "sitewright",
-                        "Small isometric drawings that answer the pointer (Hairline, MIT, plus three new). They are placed where they mean something: hero, sign-in, connect page, empty states, 404.",
-                        "build", figs))
-    comps, sub = [], None
-    for ln in rows("Components"):
-        m1 = re.match(r"^  (\w[\w-]*)\s*$", ln)
-        m2 = re.match(r"^    ([\w-]+)\s{2,}(.+?)(?: Use: (.+))?$", ln)
-        if m1:
-            sub = m1.group(1)
-        elif m2:
-            comps.append(item("sw-components", m2.group(1), m2.group(2).strip(), "product", "build", key=m2.group(1), sub=(sub or "").title(),
-                              cfg={"component": m2.group(1)}, tags=["use: " + m2.group(3).strip()] if m2.group(3) else [], link=GALLERY))
-    groups.append(group("sw-components", "Sitewright: interactive components", "sitewright",
-                        "Buttons, inputs, cards, loaders, text and 16 charts you import by name. Pick the ones this site should carry.", "build", comps))
-    theme = [item("sw-theme", "studio", "Flat, warm neutrals and display headlines (the default).", "product", "build", key="studio", cfg={"theme": "studio"}, exclusive="sw-theme"),
-             item("sw-theme", "classic", "The original pale surface with soft brand-tinted shadows.", "product", "build", key="classic", cfg={"theme": "classic"}, exclusive="sw-theme")]
-    groups.append(group("sw-theme", "Sitewright: design theme", "sitewright", "The overall design language of the generated UI.", "build", theme, exclusive=True))
-    return groups
 
 
 # ---------------------------------------------------------------- skills of every pack, Impeccable commands, Hyperfigure examples
@@ -163,7 +57,7 @@ def frontmatter(path):
 PACK_PHASES = {
     "impeccable": "product", "taste-skill": "product", "emil-skills": "product", "better-icons": "product",
     "slopmonster": "launch", "hyperframes": "launch", "watch": "research", "cloudflare-security-audit": "harden",
-    "superpowers": "foundation", "ponytail": "foundation", "karpathy-skills": "plan", "sitewright": "product",
+    "superpowers": "foundation", "ponytail": "foundation", "karpathy-skills": "plan",
 }
 
 
@@ -232,14 +126,12 @@ def curated_groups():
 
 
 PREVIEWS = os.path.join(ROOT, "site", "live", "previews")
-# groups whose pictures are the same as another group's (a hero background is also a sign-in background)
-SHARED = {"sw-login": "sw-hero"}
 
 
 def attach_media(groups):
     """Point each item at its picture or clip under site/live/previews, when one exists."""
     for g in groups:
-        folder = SHARED.get(g["id"], g["id"])
+        folder = g["id"]
         for it in g["items"]:
             key = it["id"].split("/", 1)[1]
             base = os.path.join(PREVIEWS, folder, key)
@@ -253,7 +145,7 @@ def attach_media(groups):
 
 
 def build():
-    groups = sitewright_groups() + [impeccable_group(), pack_skill_group(), hyperfigure_group()] + curated_groups()
+    groups = [impeccable_group(), pack_skill_group(), hyperfigure_group()] + curated_groups()
     seen = set()
     for g in groups:
         for it in g["items"]:

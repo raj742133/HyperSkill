@@ -108,7 +108,6 @@
         "plan-review",
         "ui-library-choice",
         "explainer-figure",
-        "site-scaffold",
         "architecture-diagram"
       ]
     },
@@ -283,7 +282,6 @@
         "implementation-discipline",
         "copy-review",
         "explainer-figure",
-        "site-scaffold",
         "design-lint",
         "logo-design",
         "file-convert",
@@ -510,7 +508,6 @@
         "promo-video",
         "copy-review",
         "explainer-figure",
-        "site-scaffold",
         "file-convert",
         "brand-board"
       ]

@@ -59,12 +59,6 @@
         "why": "evidence for the library decision, recorded with `decide`"
       },
       {
-        "slot": "site-scaffold",
-        "need": "situational",
-        "when": "only if the product is a standard site (landing, sign-in, dashboard) and the stack is not fixed yet",
-        "why": "a generated, browser-tested starting point saves the foundation work, but it must be chosen before the stack"
-      },
-      {
         "slot": "explainer-figure",
         "need": "situational",
         "when": "when an idea in the design (cache key, queue, auth flow) is hard to explain in words",
@@ -203,12 +197,6 @@
         "why": "flags AI-sounding text; claims must still be true"
       },
       {
-        "slot": "site-scaffold",
-        "need": "situational",
-        "when": "only if the site was scaffolded in plan, or the project is a standard site and the stack allows it",
-        "why": "generates pages, API routes and browser checks from one config"
-      },
-      {
         "slot": "implementation-discipline",
         "need": "optional",
         "when": "for build steps large enough to need a plan, tests first and sub-steps",
@@ -323,12 +311,6 @@
         "need": "core",
         "when": "on the launch copy, README and landing text",
         "why": "claims must be true and the text must not read as generated"
-      },
-      {
-        "slot": "site-scaffold",
-        "need": "situational",
-        "when": "only for a missing landing or download page on a standard site",
-        "why": "generates the page and tests it in a browser"
       },
       {
         "slot": "explainer-figure",

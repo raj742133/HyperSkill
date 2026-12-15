@@ -177,7 +177,7 @@ FIXES = [
     ("Make every page mobile optimised", "product", "Check every page at phone width: tap targets, text size, spacing."),
 ]
 
-# Features to add to an existing site. `hint` names a Sitewright option that already covers it.
+# Features to add to an existing site. `hint` names a ready-made option that already covers it, if any.
 ADDONS = [
     ("Dark mode toggle", "product", "A theme switch that follows the system by default and remembers the choice.", ""),
     ("Cookie banner", "launch", "A simple consent banner, only if you set non-essential cookies.", ""),
@@ -185,14 +185,14 @@ ADDONS = [
     ("Back-to-top button", "product", "A button that appears on long pages and moves focus to the top.", ""),
     ("Loading animations", "product", "Skeletons or progress that match the layout of what is loading.", ""),
     ("Hover states", "product", "Visible hover and focus states on every interactive element.", ""),
-    ("Scroll progress bar", "product", "A thin bar showing how far down the page you are.", "Sitewright extra: scroll-progress"),
+    ("Scroll progress bar", "product", "A thin bar showing how far down the page you are.", ""),
     ("Copy button", "product", "One-click copy for codes, links and commands, with confirmation.", ""),
     ("Print stylesheet", "product", "Pages print cleanly without navigation or backgrounds.", ""),
     ("Sticky header", "product", "A header that stays reachable without covering content.", ""),
     ("Skip to content", "product", "A first-focus link that jumps past the navigation.", ""),
     ("Password visibility toggle", "product", "Let people show the password they are typing.", ""),
     ("UTM tracking", "launch", "Capture campaign parameters, respecting your privacy policy.", ""),
-    ("Confirmation modals", "product", "Ask before destructive actions, with a clear cancel.", "Sitewright component: hold-to-confirm"),
+    ("Confirmation modals", "product", "Ask before destructive actions, with a clear cancel.", ""),
     ("Last updated date", "product", "Show when content last changed, from real data.", ""),
     ("Expandable FAQ", "product", "Accessible disclosure rows, one question each.", ""),
     ("Floating contact button", "product", "A persistent contact entry point that does not cover content.", ""),

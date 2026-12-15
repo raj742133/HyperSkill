@@ -105,13 +105,6 @@ def models_state(st):
             "aliases": list(hs_run.MODEL_ALIASES), "efforts": list(hs_run.EFFORTS)}
 
 
-def cat_places(root, st):
-    try:
-        return brief.check(core, root, st)
-    except (OSError, SystemExit):
-        return []
-
-
 def build_state(root, controls=False, runner=None, port=None):
     """Everything the page needs to draw the phase rail, the open checks and the decisions."""
     phases = core.load_gates()
@@ -147,7 +140,6 @@ def build_state(root, controls=False, runner=None, port=None):
         "brief": {"text": (st.get("brief") or {}).get("text", ""), "version": (st.get("brief") or {}).get("version", 0), "at": (st.get("brief") or {}).get("at"),
                   "findings": [dict(f, id=i) for i, f in st.get("findings", {}).items()],
                   "requirements": [dict(r, id=i) for i, r in st.get("requirements", {}).items()]},
-        "placements": cat_places(root, st),
         "inputs": inputs.listing(root),
         "models": models_state(st),
         "work": {"tasks": [dict(t, label=workmod.label(t, tier_tab), agent=workmod.agent_name(st, t["tier"]), wave=wave_of.get(t["id"])) for t in workmod.work(st)["tasks"]],

@@ -25,7 +25,7 @@ Install: `/plugin install hyperskill-design@hyperskill` (same marketplace as Hyp
 
 - **Hyperfigure** (`skills/hyperfigure`): explainer figures for ideas and architecture in plan and launch, not the product's own UI.
 - **Diagram Design** (`packs/diagram-design`): architecture and flow diagrams for the plan phase.
-- **Sitewright** (`packs/sitewright`): generates a working site and backend, so it is a build and scaffold tool, chosen in plan.
+- **Sitewright**: removed from HyperSkill entirely (Dec 15); it is not in this pack either.
 - **SlopMonster, Humanizer**: copy review, not visual design.
 - **HyperFrames, watch, hs-watch**: video, handled by the separate video work for launch.
 UI UX Pro Max is no longer bundled anywhere: it was removed from HyperSkill along with its slot and its dashboard catalogue. The ten popular visual styles in the dashboard keep their own preview cards in `site/live/previews/styles-popular/`.

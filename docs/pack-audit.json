@@ -83,18 +83,6 @@
    "obfuscation": 0
   }
  },
- "packs/sitewright": {
-  "files": 353,
-  "counts": {
-   "network": 15,
-   "run-programs": 7,
-   "dynamic-code": 0,
-   "download-and-run": 11,
-   "credentials": 10,
-   "writes-outside": 0,
-   "obfuscation": 0
-  }
- },
  "packs/slopmonster": {
   "files": 11,
   "counts": {
