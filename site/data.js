@@ -2,16 +2,16 @@
 window.HS = {
  "counts": {
   "phases": 9,
-  "gateItems": 72,
+  "gateItems": 71,
   "adoptItems": 0,
-  "slots": 42,
-  "providers": 38,
-  "tests": 412,
+  "slots": 43,
+  "providers": 39,
+  "tests": 414,
   "packs": 17,
   "picks": 822
  },
  "policyCounts": {
-  "recommended": 12,
+  "recommended": 13,
   "opt-in": 18,
   "blocked-if-commercial": 1,
   "reference-only": 5,
@@ -375,14 +375,10 @@ window.HS = {
   },
   {
    "id": "launch",
-   "title": "Launch (promo and go-live audit)",
+   "title": "Launch (go-live audit)",
    "skill": "hs-launch",
    "slots": [
-    "video",
-    "video-analysis",
-    "video-captions",
-    "video-overlay",
-    "voiceover",
+    "promo-video",
     "copy-review",
     "explainer-figure",
     "site-scaffold",
@@ -396,15 +392,11 @@ window.HS = {
     },
     {
      "id": "claims-true",
-     "text": "Every claim in the promo copy matches something the product really does"
-    },
-    {
-     "id": "promo-rendered",
-     "text": "Promo video(s) rendered and played back end to end by the user"
+     "text": "Every claim in the launch copy matches something the product really does"
     },
     {
      "id": "asset-licences",
-     "text": "Licences for fonts, music, sound effects and footage are checked and recorded"
+     "text": "Licences for fonts, icons, images and any other media used at launch are checked and recorded"
     },
     {
      "id": "prelaunch-audit",
@@ -1028,6 +1020,20 @@ window.HS = {
     "its README says it is for educational and research use and that you must follow site terms, robots.txt and privacy law",
     "its stealth fetchers are built to get past bot protection: do not use that on a site whose terms forbid scraping",
     "scraped personal data is personal data: GDPR and similar apply"
+   ]
+  },
+  {
+   "id": "owner-video-skill",
+   "name": "The owner's own video skill (separate from HyperSkill)",
+   "repo": "",
+   "kind": "skill",
+   "license": "owner's own",
+   "policy": "recommended",
+   "slots": [
+    "promo-video"
+   ],
+   "risks": [
+    "not built yet: update detect.skills to the skill's real name once it exists"
    ]
   }
  ],

@@ -63,14 +63,11 @@ Then record the decision, because the dashboard shows it and the next session re
 | harden | artifact-analysis | REA (opt-in, not bundled) | Only for a shipped bundle or binary you own: leaked secrets, published source maps, unexpected endpoints |
 | harden | security-audit | cloudflare security-audit (sandboxed) + built-in `security-review`; gstack `/cso` (opt-in) | Findings JSON in `docs/security/`, run via `hs-reviewer` |
 | operate | canary, performance-audit | gstack `/canary` (opt-in); Chrome DevTools traces | Post-deploy checks and real perf traces |
-| launch | video | **HyperFrames** (router + `product-launch-video`, `faceless-explainer`, `embedded-captions`, `talking-head-recut`, `motion-graphics`) | Renders; our `video-hyperframes.md` supplies brief and verification |
+| launch | promo-video | The owner's own video skill (separate, not bundled) | Optional hand-off: Launch gives it the brief and real screenshots; if it is not installed, Launch skips video |
 | launch, product | copy-review | SlopMonster local checker; Humanizer (opt-in) for a rewrite pass, one of the two | Check README/landing/launch copy for AI-writing patterns; claims still must be true |
-| launch | video (2nd) | Hypit (opt-in) | Alternative video builder; read its licence conditions first; never clone others' videos |
-| launch | voiceover | Qwen3-TTS (opt-in) | Voiceover/dubbing; written consent for any cloned voice; disclose synthetic voices |
-| launch | video-analysis | `hs-watch` (bundled) | Watch our own render to verify it (frames + captions) |
 | product | logo-design | `hs-logo` (bundled) | One idea, audited and tested at 16 px and in one colour, then the favicon, app-icon and manifest set |
 | product, launch | file-convert | `hs-convert` (bundled) | Convert an asset with the right installed tool, never overwriting |
-| launch | video-continuous | onetake | **Blocked for commercial projects** (PolyForm Noncommercial) |
+| (none) | video, video-captions, video-overlay, voiceover, video-continuous | HyperFrames, Hypit, Qwen3-TTS, onetake | No phase uses these since the video work moved out of Launch (see `extracted/video-track/`). Kept so the resolver still knows their licences; onetake stays **blocked for commercial projects** |
 | scale | performance-audit | Chrome DevTools traces | Evidence for the bottleneck |
 | scale | parallel-terminals | herdr (opt-in) | Persistent parallel panes for load tests / multiple instances |
 | scale | task-agents | OpenAI Symphony (opt-in, preview) | Post-launch backlog run by one agent per task; every output still goes through gates and review |
@@ -88,7 +85,7 @@ Then record the decision, because the dashboard shows it and the next session re
 
 - **Design chain (product):** `design-reference` (optional) -> `design-direction` (or `design-system-generation`, not both) -> `icons` -> build on the design system -> `animation` -> `design-critique` -> `browser-verify`. One voice per concern: taste decides the look, emil decides motion, impeccable only critiques and never rewrites direction. Findings that conflict are escalated to the owner, not resolved silently.
 - **Assurance chain (harden):** `hs-reviewer` runs `security-audit` (sandbox, no network) -> findings triaged with the owner -> fixes with regression tests -> `code-review` on the fix diff -> gate.
-- **Launch chain:** real screenshots (`browser-verify`) -> storyboard approved -> HyperFrames render -> `video-analysis` or `ffprobe` + frames on our own output -> gate. Claims must trace to real features.
+- **Launch chain:** prelaunch checklist -> legal pages -> `copy-review` on launch copy -> licence list -> gate. A promo video, if wanted, is handed to the owner's video skill (`promo-video`) with real screenshots (`browser-verify`); claims must trace to real features.
 
 ## Reference-only and unreviewed
 
