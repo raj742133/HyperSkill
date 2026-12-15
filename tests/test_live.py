@@ -85,7 +85,7 @@ class LiveServerTests(unittest.TestCase):
         status, _, body = self.get("/live/state.json")
         st = json.loads(body)
         self.assertEqual((status, st["name"], st["current"], st["tenancy"]), (200, "demo", "research", "user"))
-        self.assertEqual([p["id"] for p in st["phases"]][:3], ["research", "plan", "foundation"])
+        self.assertEqual([p["id"] for p in st["phases"]][:3], ["research", "plan", "design"])
         research = st["phases"][0]
         self.assertEqual((research["done"], research["total"], research["status"]), (0, 5, "active"))
         self.assertTrue(all(i["state"] == "open" for i in research["items"]))

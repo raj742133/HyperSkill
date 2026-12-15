@@ -92,7 +92,7 @@ class StructureTests(unittest.TestCase):
         with open(os.path.join(ROOT, "skills", "hyperskill", "gates.json"), encoding="utf-8") as f:
             phases = json.load(f)["phases"]
         self.assertEqual([p["id"] for p in phases],
-                         ["research", "plan", "foundation", "product", "ship",
+                         ["research", "plan", "design", "foundation", "product", "ship",
                           "harden", "operate", "launch", "scale"])
 
     def test_the_local_check_script_and_pre_push_hook_exist_and_are_runnable(self):

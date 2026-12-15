@@ -11,6 +11,14 @@
       "author": {
         "name": "raj742133"
       }
+    },
+    {
+      "name": "hyperskill-design",
+      "source": "./design-pack",
+      "description": "HyperSkill's design pack: direction, tokens, mockups, logo, brand board and design checks. HyperSkill calls it in its design phase.",
+      "author": {
+        "name": "raj742133"
+      }
     }
   ],
   "description": "HyperSkill: gated idea-to-launch orchestration for Claude Code"

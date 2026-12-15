@@ -171,6 +171,22 @@ def load_state(root):
     st.setdefault("tenancy", "organization")
     st.setdefault("unavailable", [])
     st.setdefault("integrations", {"enabled": [], "disabled": []})
+    add_new_phases(st)
+    return st
+
+
+def add_new_phases(st):
+    """A project started before a phase existed (the design phase came after plan in 0.3) gets it here, in memory, saved with the
+    next change: pending if the project has not reached that point yet, skipped with a reason if it is already past it."""
+    phases = st.setdefault("phases", {})
+    ids = [p["id"] for p in load_gates()]
+    for i, pid in enumerate(ids):
+        if pid in phases:
+            continue
+        cur = st.get("current")
+        past = cur is None or (cur in ids and ids.index(cur) > i)
+        phases[pid] = {"status": "skipped", "gate": {}, "reason": "added to HyperSkill after this project had passed this point"} \
+            if past else {"status": "pending", "gate": {}}
     return st
 
 
@@ -1221,14 +1237,29 @@ def load_integrations():
 
 DEFAULT_ON = "karpathy-skills"
 PACKS_DIR = os.path.normpath(os.path.join(_HERE, "..", "packs"))
+DESIGN_PACK_DIR = os.path.normpath(os.path.join(_HERE, "..", "design-pack"))
+# Where bundled skills can be pulled from: core packs, the design pack's vendored packs, then the design pack's own skills
+# (hs-logo, hs-design-review ...), which ship as one-skill packs so a project can pull them without installing the whole plugin.
+PACK_DIRS = (PACKS_DIR, os.path.join(DESIGN_PACK_DIR, "packs"))
+DESIGN_SKILLS_DIR = os.path.join(DESIGN_PACK_DIR, "skills")
+
+
+def pack_source(pid):
+    """(skills folder, names) for a bundled provider: a pack folder, or one of the design pack's own skills."""
+    if not re.fullmatch(r"[a-z0-9-]+", pid):
+        return None, []
+    for d in PACK_DIRS:
+        base = os.path.join(d, pid, "skills")
+        if os.path.isdir(base):
+            return base, sorted(n for n in os.listdir(base) if os.path.isfile(os.path.join(base, n, "SKILL.md")))
+    if os.path.isfile(os.path.join(DESIGN_SKILLS_DIR, pid, "SKILL.md")):
+        return DESIGN_SKILLS_DIR, [pid]
+    return None, []
 
 
 def pack_skills(pid):
     """Names of the skill folders a bundled pack carries (empty when the provider is not bundled)."""
-    base = os.path.join(PACKS_DIR, pid, "skills")
-    if not os.path.isdir(base) or not re.fullmatch(r"[a-z0-9-]+", pid):
-        return []
-    return sorted(n for n in os.listdir(base) if os.path.isfile(os.path.join(base, n, "SKILL.md")))
+    return pack_source(pid)[1]
 
 
 def install_pack(root, st, pid):
@@ -1237,13 +1268,14 @@ def install_pack(root, st, pid):
     mine = set(done.get(pid, []))
     dest = os.path.join(root, ".claude", "skills")
     copied, kept = [], []
-    for name in pack_skills(pid):
+    base, names = pack_source(pid)
+    for name in names:
         target = os.path.join(dest, name)
         if os.path.exists(target) and name not in mine:
             kept.append(name)
             continue
         shutil.rmtree(target, ignore_errors=True)
-        shutil.copytree(os.path.join(PACKS_DIR, pid, "skills", name), target, symlinks=False)
+        shutil.copytree(os.path.join(base, name), target, symlinks=False)
         copied.append(name)
     if copied:
         done[pid] = sorted(mine | set(copied))

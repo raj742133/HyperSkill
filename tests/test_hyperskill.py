@@ -79,6 +79,7 @@ class GateTests(unittest.TestCase):
     def test_skip_phase_moves_on_and_advance_jumps_over(self):
         self.assertEqual(run(self.p, "skip", "research", "--reason", "idea already validated").returncode, 0)
         self.assertEqual(self.state()["current"], "plan")
+        run(self.p, "skip", "design", "--reason", "designed already")
         run(self.p, "skip", "foundation", "--reason", "static site")
         ids = ",".join(i["id"] for i in gates()[1]["gate"])
         confirm_items(self.p, "plan")
@@ -188,8 +189,8 @@ class DogfoodFixTests(unittest.TestCase):
         self.assertIn("per-user cache key includes user_id", out)
         self.assertNotIn("organization_id", run(self.p, "gate", "foundation").stdout.split("tenant-scoping")[1].split("\n")[0])
         # the n/a item does not block the gate
-        ids = [i["id"] for i in gates()[5]["gate"] if i["id"] != "cache-two-org-test"]
-        self.assertEqual(gates()[5]["id"], "harden")
+        harden = next(p for p in gates() if p["id"] == "harden")
+        ids = [i["id"] for i in harden["gate"] if i["id"] != "cache-two-org-test"]
         r = run(self.p, "gate", "harden", "--pass", ",".join(ids), "--evidence", "docs/security/audit.md: 10 findings fixed")
         self.assertEqual(r.returncode, 0, r.stderr)
         status = run(self.p, "status").stdout

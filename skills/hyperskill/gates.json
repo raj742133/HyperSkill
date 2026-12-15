@@ -113,6 +113,50 @@
       ]
     },
     {
+      "id": "design",
+      "title": "Design (direction, tokens, screens)",
+      "skill": "hs-design",
+      "gate": [
+        {
+          "id": "design-direction",
+          "text": "docs/design.md records the visual direction (style, type, colour, density, motion) and why it fits the product and its users, with the references it drew on"
+        },
+        {
+          "id": "design-tokens",
+          "text": "Design tokens (colour, type scale, spacing, radius, motion) are written down in one file the build will import, not scattered through mockups"
+        },
+        {
+          "id": "key-screens",
+          "text": "Every core screen in the plan is drawn as a static mockup in docs/design/ (HTML or images), including its empty and error states and a phone-width view"
+        },
+        {
+          "id": "contrast-measured",
+          "text": "Every text and focus-ring colour pair in the tokens was measured and passes (4.5:1 for text, 3:1 for large text and focus rings), light and dark if both exist"
+        },
+        {
+          "id": "design-approved",
+          "text": "The user looked at the mockups and approved the direction before any frontend code is written",
+          "needs": [
+            "human"
+          ],
+          "confirm": true
+        }
+      ],
+      "slots": [
+        "design-pack",
+        "design-direction",
+        "design-reference",
+        "design-system-generation",
+        "icons",
+        "animation",
+        "logo-design",
+        "brand-board",
+        "design-critique",
+        "a11y-audit",
+        "responsive-check"
+      ]
+    },
+    {
       "id": "foundation",
       "title": "Foundation (data, auth, API)",
       "skill": "hs-foundation",

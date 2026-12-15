@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TRACKER = os.path.join(ROOT, "scripts", "hyperskill.py")
 WATCH = os.path.join(ROOT, "skills", "hs-watch", "scripts", "watch.py")
 CONVERT = os.path.join(ROOT, "skills", "hs-convert", "scripts", "convert.py")
-LOGO = os.path.join(ROOT, "skills", "hs-logo", "scripts", "logo.py")
+LOGO = os.path.join(ROOT, "design-pack", "skills", "hs-logo", "scripts", "logo.py")  # hs-logo moved into the design pack
 CLIP = os.path.join(ROOT, "site", "live", "previews", "styles-popular", "brutalism.mp4")
 MARK = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="52" rx="14" fill="#1b4dff"/><path d="M20 44V20h6l12 16V20h6v24h-6L26 28v16z" fill="#fff"/></svg>'
 
@@ -33,12 +33,13 @@ class Tmp(unittest.TestCase):
 
 class Wiring(Tmp):
     def test_the_three_skills_are_bundled_and_answer_their_slots(self):
-        for name in ("hs-watch", "hs-convert", "hs-logo"):
-            body = open(os.path.join(ROOT, "skills", name, "SKILL.md"), encoding="utf-8").read()
+        for base, name in (("skills", "hs-watch"), ("skills", "hs-convert"), (os.path.join("design-pack", "skills"), "hs-logo")):
+            body = open(os.path.join(ROOT, base, name, "SKILL.md"), encoding="utf-8").read()
             self.assertTrue(body.startswith("---\nname: %s\n" % name), name)
-        for cmd in ("watch", "convert", "logo"):
-            self.assertTrue(os.path.isfile(os.path.join(ROOT, "commands", "hyperskill-%s.md" % cmd)))
+        for base, cmd in (("", "watch"), ("", "convert"), ("design-pack", "logo")):
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, base, "commands", "hyperskill-%s.md" % cmd)))
         py(TRACKER, "init", "--name", "demo", "--no-karpathy", cwd=self.d)
+        py(TRACKER, "integrations", "enable", "hs-logo", cwd=self.d)  # hs-logo comes with the design pack: pulled into this project
         for slot, want in (("video-analysis", "hs-watch"), ("file-convert", "hs-convert"), ("logo-design", "hs-logo")):
             out = json.loads(py(TRACKER, "integrations", "resolve", slot, "--json", cwd=self.d).stdout or "{}")
             self.assertEqual(out.get("use"), want, slot)
@@ -47,7 +48,7 @@ class Wiring(Tmp):
         reg = json.load(open(os.path.join(ROOT, "skills", "hyperskill", "integrations.json"), encoding="utf-8"))
         for pid in ("hs-watch", "hs-convert", "hs-logo"):
             p = reg["providers"][pid]
-            self.assertTrue(p["builtin"] and p["policy"] == "recommended")
+            self.assertTrue((p.get("builtin") or p.get("pack") == "design-pack") and p["policy"] == "recommended")
             self.assertIn("no code copied", p["vetted"], pid)
             self.assertTrue(p["risks"])
         self.assertIn("untested", reg["providers"]["hs-convert"]["vetted"])

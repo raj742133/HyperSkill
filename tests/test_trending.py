@@ -27,28 +27,34 @@ def tree_bytes(path):
 
 
 BUNDLED = {"hallmark": "hallmark", "humanizer": "humanizer", "diagram-design": "diagram-design"}
+IN_DESIGN_PACK = ("hallmark",)  # moved into design-pack/packs with the other design skills
+
+
+def pack_root(pid):
+    return ("design-pack", "packs") if pid in IN_DESIGN_PACK else ("packs",)
 REGISTERED_ONLY = ("last30days", "scrapling", "rea")
 
 
 class PackTests(unittest.TestCase):
     def test_each_new_pack_is_bundled_with_its_licence_notice_and_the_skill_it_promises(self):
-        manifest = load("packs", "manifest.json")["packs"]
         for pid, skill in BUNDLED.items():
+            root = pack_root(pid)
+            manifest = load(*root, "manifest.json")["packs"]
             self.assertIn(pid, manifest)
             self.assertEqual(manifest[pid]["license"], "MIT")
-            base = os.path.join(ROOT, "packs", pid)
-            self.assertIn("MIT License", text("packs", pid, "LICENSE"))
-            notice = text("packs", pid, "NOTICE.md")
+            base = os.path.join(ROOT, *root, pid)
+            self.assertIn("MIT License", text(*root, pid, "LICENSE"))
+            notice = text(*root, pid, "NOTICE.md")
             self.assertIn("Bundled unmodified from https://github.com/%s" % manifest[pid]["repo"], notice)
             self.assertRegex(notice, r"commit `[0-9a-f]{40}`")
-            body = text("packs", pid, "skills", skill, "SKILL.md")
+            body = text(*root, pid, "skills", skill, "SKILL.md")
             self.assertRegex(body, r"(?m)^name: %s$" % skill)
             self.assertTrue(os.path.isdir(base))
 
     def test_the_packs_stay_small_enough_not_to_bloat_the_install(self):
         limits = {"hallmark": 8_000_000, "humanizer": 100_000, "diagram-design": 2_500_000}
         for pid, limit in limits.items():
-            self.assertLess(tree_bytes(os.path.join(ROOT, "packs", pid)), limit, pid)
+            self.assertLess(tree_bytes(os.path.join(ROOT, *pack_root(pid), pid)), limit, pid)
 
     def test_the_big_examples_were_left_out_and_the_notice_says_exactly_what_was_copied(self):
         notice = text("packs", "diagram-design", "NOTICE.md")

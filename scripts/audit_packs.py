@@ -70,7 +70,7 @@ def scan_dir(path):
 
 def targets():
     out = []
-    for base in ("packs", "skills"):
+    for base in ("packs", "skills", "design-pack/packs", "design-pack/skills"):
         b = os.path.join(ROOT, base)
         for d in sorted(os.listdir(b)):
             if os.path.isdir(os.path.join(b, d)):

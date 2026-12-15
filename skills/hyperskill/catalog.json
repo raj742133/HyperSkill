@@ -11473,7 +11473,7 @@
    "id": "skills",
    "title": "Skills inside the bundled packs",
    "source": "hyperskill",
-   "blurb": "Every skill that ships in packs/. Mark the ones you want Claude to use (the pack is pulled when its phase starts).",
+   "blurb": "Every skill that ships in packs/ and in the design pack (design-pack/packs/). Mark the ones you want Claude to use (the pack is pulled when its phase starts).",
    "mode": "build",
    "items": [
     {

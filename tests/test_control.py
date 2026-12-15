@@ -19,6 +19,7 @@ import hs_live  # noqa: E402
 TRACKER = os.path.join(SCRIPTS, "hyperskill.py")
 HOOK = os.path.join(SCRIPTS, "hs_hook.py")
 PACKS = os.path.join(ROOT, "packs")
+DESIGN_PACKS = os.path.join(ROOT, "design-pack", "packs")
 
 
 def free_port():
@@ -39,12 +40,18 @@ def hook(root, when, payload):
 
 class PackTests(unittest.TestCase):
     def packs(self):
-        with open(os.path.join(PACKS, "manifest.json"), encoding="utf-8") as f:
-            return json.load(f)["packs"]
+        """Core packs and the design pack's vendored packs, as one dict of id -> spec (with the folder it lives in)."""
+        out = {}
+        for root in (PACKS, DESIGN_PACKS):
+            with open(os.path.join(root, "manifest.json"), encoding="utf-8") as f:
+                for pid, spec in json.load(f)["packs"].items():
+                    self.assertNotIn(pid, out, "%s is listed in both manifests" % pid)
+                    out[pid] = dict(spec, _root=root)
+        return out
 
     def test_every_pack_carries_its_notice_a_licence_or_an_explanation_and_real_skills(self):
         for pid, spec in self.packs().items():
-            base = os.path.join(PACKS, pid)
+            base = os.path.join(spec["_root"], pid)
             with open(os.path.join(base, "NOTICE.md"), encoding="utf-8") as f:
                 notice = f.read()
             self.assertIn(spec["repo"], notice, pid)
@@ -57,9 +64,10 @@ class PackTests(unittest.TestCase):
                 self.assertTrue(os.path.isfile(os.path.join(base, "skills", n, "SKILL.md")), "%s/%s" % (pid, n))
 
     def test_no_pack_contains_a_symlink_or_an_unreviewed_licence(self):
-        for dirpath, dirs, files in os.walk(PACKS):
-            for n in dirs + files:
-                self.assertFalse(os.path.islink(os.path.join(dirpath, n)), os.path.join(dirpath, n))
+        for root in (PACKS, os.path.join(ROOT, "design-pack")):
+            for dirpath, dirs, files in os.walk(root):
+                for n in dirs + files:
+                    self.assertFalse(os.path.islink(os.path.join(dirpath, n)), os.path.join(dirpath, n))
         with open(os.path.join(ROOT, "skills", "hyperskill", "integrations.json"), encoding="utf-8") as f:
             reg = json.load(f)["providers"]
         for pid in self.packs():
@@ -79,6 +87,7 @@ class PackTests(unittest.TestCase):
         for banned in ("onetake", "hypit", "mirofish", "gstack"):
             self.assertNotIn(banned, self.packs())
             self.assertFalse(os.path.exists(os.path.join(PACKS, banned)))
+            self.assertFalse(os.path.exists(os.path.join(DESIGN_PACKS, banned)))
 
 
 class EnableInstallsTests(unittest.TestCase):

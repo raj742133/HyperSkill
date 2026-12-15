@@ -197,7 +197,9 @@ PACK_PHASES = {
 
 def pack_skill_group():
     its = []
-    for path in sorted(glob.glob(os.path.join(ROOT, "packs", "*", "skills", "*", "SKILL.md"))):
+    paths = glob.glob(os.path.join(ROOT, "packs", "*", "skills", "*", "SKILL.md")) + \
+        glob.glob(os.path.join(ROOT, "design-pack", "packs", "*", "skills", "*", "SKILL.md"))
+    for path in sorted(paths, key=lambda p: os.sep.join(p.split(os.sep)[-4:])):  # one list, ordered by pack and skill wherever the pack lives
         parts = path.split(os.sep)
         pack, name = parts[-4], parts[-2]
         fm = frontmatter(path)
@@ -205,11 +207,11 @@ def pack_skill_group():
         its.append(item("skills", "%s: %s" % (pack, fm.get("name") or name), desc[:260], PACK_PHASES.get(pack, "product"), "build", key="%s-%s" % (pack, name),
                         sub=pack, pack=pack, skill=name))
     return group("skills", "Skills inside the bundled packs", "hyperskill",
-                 "Every skill that ships in packs/. Mark the ones you want Claude to use (the pack is pulled when its phase starts).", "build", its)
+                 "Every skill that ships in packs/ and in the design pack (design-pack/packs/). Mark the ones you want Claude to use (the pack is pulled when its phase starts).", "build", its)
 
 
 def impeccable_group():
-    path = os.path.join(ROOT, "packs", "impeccable", "skills", "impeccable", "SKILL.md")
+    path = os.path.join(ROOT, "design-pack", "packs", "impeccable", "skills", "impeccable", "SKILL.md")
     its = []
     with open(path, encoding="utf-8") as f:
         for ln in f:

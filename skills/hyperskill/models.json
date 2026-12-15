@@ -11,6 +11,11 @@
       "effort": "high",
       "why": "Architecture, tenancy and security choices here are the hardest to undo once code exists."
     },
+    "design": {
+      "model": "sonnet",
+      "effort": "high",
+      "why": "Direction and mockups are many look-and-adjust steps; high effort keeps the critique honest, and nothing here is hard to undo yet."
+    },
     "foundation": {
       "model": "opus",
       "effort": "medium",

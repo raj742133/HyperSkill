@@ -21,7 +21,7 @@ add() {  # add <repo> [skill ...]
   [[ $DRY -eq 1 ]] || "${RUN[@]}" "${args[@]}"
 }
 
-# Design chain
+# Design chain (also bundled in design-pack/, the hyperskill-design plugin; UI UX Pro Max is proposed for removal)
 add Leonxlnx/taste-skill design-taste-frontend
 add emilkowalski/skills
 add pbakaus/impeccable impeccable
