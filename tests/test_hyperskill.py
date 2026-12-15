@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _auth import confirm_items, decide_core, research_ready, seed_docs  # noqa: E402
+from _auth import confirm_items, decide_core, research_ready, seed_docs, write_state  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "hyperskill.py")
@@ -55,17 +55,57 @@ class GateTests(unittest.TestCase):
         r = run(self.p, "gate", "research", "--pass", "nope", "--evidence", "docs/evidence.md: ran `make check`, 12 tests pass")
         self.assertNotEqual(r.returncode, 0)
 
+    def walk(self, phase):
+        ids = ",".join(i["id"] for i in phase["gate"])
+        confirm_items(self.p, phase["id"])
+        decide_core(self.p, phase["id"])
+        self.assertEqual(run(self.p, "gate", phase["id"], "--pass", ids, "--evidence", "docs/evidence.md: ran `make check`, 12 tests pass").returncode, 0)
+        r = run(self.p, "advance")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r
+
     def test_full_walk_through_every_phase(self):
         research_ready(self.p)
-        for ph in gates():
-            ids = ",".join(i["id"] for i in ph["gate"])
-            confirm_items(self.p, ph["id"])
-            decide_core(self.p, ph["id"])
-            self.assertEqual(run(self.p, "gate", ph["id"], "--pass", ids, "--evidence", "docs/evidence.md: ran `make check`, 12 tests pass").returncode, 0)
-            r = run(self.p, "advance")
-            self.assertEqual(r.returncode, 0, r.stderr)
+        required = [ph for ph in gates() if not ph.get("optional")]
+        self.assertEqual([ph["id"] for ph in required], ["research", "plan", "design", "foundation", "product", "ship", "harden", "launch"])
+        for ph in required:
+            r = self.walk(ph)
+        self.assertIn("passed over scale", r.stdout)
         self.assertIsNone(self.state()["current"])
-        self.assertIn("pipeline complete", run(self.p, "status").stdout)
+        status = run(self.p, "status").stdout
+        self.assertIn("pipeline complete", status)
+        self.assertIn("[?] scale", status)
+        self.assertEqual(self.state()["phases"]["scale"]["status"], "optional")
+
+    def test_scale_is_optional_and_can_be_added_after_the_run(self):
+        research_ready(self.p)
+        for ph in gates():
+            if not ph.get("optional"):
+                self.walk(ph)
+        self.assertNotEqual(run(self.p, "optin", "scale").returncode, 0, "a reason is required")
+        self.assertNotEqual(run(self.p, "optin", "ship", "--reason", "x").returncode, 0, "only optional phases can be added")
+        r = run(self.p, "optin", "scale", "--reason", "traffic doubled in a week")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        st = self.state()
+        self.assertEqual(st["current"], "scale")
+        self.assertEqual(st["phases"]["scale"]["status"], "active")
+        self.assertEqual(st["phases"]["scale"]["opted_in"]["reason"], "traffic doubled in a week")
+        self.walk(next(ph for ph in gates() if ph["id"] == "scale"))
+        self.assertIsNone(self.state()["current"])
+        self.assertEqual(self.state()["phases"]["scale"]["status"], "done")
+
+    def test_scale_added_early_is_reached_by_advance_and_stays_added(self):
+        self.assertEqual(run(self.p, "optin", "scale", "--reason", "the user asked for a load test").returncode, 0)
+        self.assertEqual(self.state()["phases"]["scale"]["status"], "pending")
+        self.assertEqual(self.state()["current"], "research")
+        run(self.p, "status")  # reading the state again must not turn an added phase back into an optional one
+        self.assertEqual(self.state()["phases"]["scale"]["status"], "pending")
+        research_ready(self.p)
+        for ph in gates():
+            if not ph.get("optional"):
+                r = self.walk(ph)
+        self.assertIn("launch -> scale", r.stdout)
+        self.assertEqual(self.state()["current"], "scale")
 
     def test_waived_items_clear_the_gate(self):
         research_ready(self.p)
@@ -219,10 +259,11 @@ class DogfoodFixTests(unittest.TestCase):
         r = run(self.p, "gate", "ship", "--waive-unavailable")
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = self.state()["phases"]["ship"]["gate"]
-        self.assertEqual(sorted(rec), ["backups-and-billing", "ci-blocks", "env-separation", "preview-and-staging", "rollback-practised"])
-        for v in rec.values():
+        self.assertEqual(sorted(rec), ["alert-fires", "backups-and-billing", "ci-blocks", "env-separation", "error-tracker",
+                                       "preview-and-staging", "rollback-practised"])
+        for gid, v in rec.items():
             self.assertEqual(v["state"], "waived")
-            self.assertIn("host", v["reason"])
+            self.assertIn("provider" if gid == "error-tracker" else "host", v["reason"])
         self.assertNotIn("e2e-critical", r.stdout)
 
     def test_waive_unavailable_needs_something_marked_unavailable(self):
@@ -442,3 +483,87 @@ class SixMoreProviderTests(IntegrationBase):
         self.assertEqual(self.resolve("video")["use"], "hypit")
         self.install_fake_skill("hyperframes")
         self.assertEqual(self.resolve("video")["use"], "hyperframes")
+
+
+class PhaseMergeTests(unittest.TestCase):
+    """A project started when operate was its own phase and scale was required keeps every record after the merge."""
+    EV = "docs/evidence.md: ran `make check`, 12 tests pass"
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.p = self.tmp.name
+        seed_docs(self.p)
+        self.assertEqual(run(self.p, "init", "--name", "old").returncode, 0)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def state(self):
+        with open(os.path.join(self.p, ".hyperskill", "state.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    def old_state(self, current, operate_status, ship_status="done", operate_gate=None, operate_reason=None):
+        st = self.state()
+        ids = [p["id"] for p in gates()]
+        for pid in ids[:ids.index("harden") + 1]:
+            st["phases"][pid]["status"] = "done"
+        st["phases"]["ship"]["status"] = ship_status
+        st["phases"]["ship"]["gate"] = {"git-hygiene": {"state": "passed", "evidence": self.EV, "at": "2026-12-01T00:00:00Z"}}
+        st["phases"]["operate"] = {"status": operate_status, "gate": operate_gate or {}}
+        if operate_reason:
+            st["phases"]["operate"]["reason"] = operate_reason
+        st["phases"]["scale"]["status"] = "pending"
+        st["current"] = current
+        st["extras"] = {"selfhost/glitchtip": {"phase": "operate", "name": "GlitchTip", "group": "g", "text": "t", "state": "open", "at": "x"}}
+        st["work"] = {"tasks": [{"id": "T1", "phase": "operate", "status": "todo", "title": "alerts"}]}
+        st["skillplan"] = {"operate": {"canary": {"decision": "skip", "why": "no gstack"}}}
+        write_state(self.p, st)
+
+    def migrated(self):
+        r = run(self.p, "status", "--json")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_a_project_in_operate_goes_back_to_ship_with_its_records(self):
+        self.old_state("operate", "active", operate_gate={"redaction": {"state": "passed", "evidence": self.EV, "at": "2026-12-02T00:00:00Z"}})
+        st = self.migrated()
+        self.assertNotIn("operate", st["phases"])
+        self.assertEqual(st["current"], "ship")
+        self.assertEqual(st["phases"]["ship"]["status"], "active")
+        self.assertEqual(st["phases"]["harden"]["status"], "done")
+        self.assertEqual(st["phases"]["ship"]["gate"]["redaction"]["state"], "passed")
+        self.assertEqual(st["phases"]["ship"]["gate"]["git-hygiene"]["state"], "passed")
+        self.assertIn("structured-logs", st["next_open_items"])
+        self.assertEqual(st["extras"]["selfhost/glitchtip"]["phase"], "ship")
+        self.assertEqual(st["work"]["tasks"][0]["phase"], "ship")
+        self.assertEqual(st["skillplan"]["ship"]["canary"]["decision"], "skip")
+        self.assertEqual(st["phases"]["scale"]["status"], "optional")
+        run(self.p, "log", "saved once")
+        self.assertNotIn("operate", self.state()["phases"])
+        self.assertEqual(len(self.state()["migrations"]), 1, "the merge is recorded once and not repeated")
+
+    def test_finishing_ship_after_the_merge_moves_on_to_launch_not_harden_again(self):
+        self.old_state("operate", "active")
+        ship = next(p for p in gates() if p["id"] == "ship")
+        confirm_items(self.p, "ship")
+        decide_core(self.p, "ship")
+        run(self.p, "work", "drop", "T1", "--why", "test")
+        run(self.p, "extras", "waive", "selfhost/glitchtip", "--reason", "test")
+        self.assertEqual(run(self.p, "gate", "ship", "--pass", ",".join(i["id"] for i in ship["gate"]), "--evidence", self.EV).returncode, 0)
+        r = run(self.p, "advance")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.state()["current"], "launch")
+        self.assertEqual(self.state()["phases"]["harden"]["status"], "done")
+
+    def test_a_skipped_operate_waives_its_moved_checks_with_the_same_reason(self):
+        self.old_state("launch", "skipped", operate_reason="static site, nothing to monitor")
+        st = self.migrated()
+        self.assertEqual(st["current"], "launch")
+        rec = st["phases"]["ship"]["gate"]["alert-fires"]
+        self.assertEqual(rec["state"], "waived")
+        self.assertIn("static site, nothing to monitor", rec["reason"])
+
+    def test_the_old_phase_name_points_to_ship(self):
+        r = run(self.p, "gate", "operate")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("part of 'ship'", r.stderr)

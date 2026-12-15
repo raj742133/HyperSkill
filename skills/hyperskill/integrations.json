@@ -1107,7 +1107,7 @@
       "providers": [
         "gstack"
       ],
-      "fallback": "hs-operate monitoring plan and post-deploy checks"
+      "fallback": "hs-ship monitoring plan and post-deploy checks"
     },
     "performance-audit": {
       "providers": [

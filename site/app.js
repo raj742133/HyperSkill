@@ -17,7 +17,7 @@
   /* numbers */
   var reviewed = HS.providers.filter(function (p) { return p.policy !== "unreviewed"; }).length;
   var nums = [
-    [HS.counts.phases, "phases, idea to scale"],
+    [HS.counts.phases, "phases, idea to scale (scale optional)"],
     [HS.counts.gateItems, "gate checks"],
     [HS.counts.slots, "capability slots"],
     [reviewed, "third-party tools reviewed"],
@@ -85,6 +85,7 @@
     panel.textContent = "";
     panel.appendChild(el("h3", { text: p.title }));
     panel.appendChild(el("p", { "class": "skillname", text: "skill: " + p.skill }));
+    if (p.optional) panel.appendChild(el("p", { text: "Optional: not part of every run. Added with hyperskill.py optin " + p.id + " " + p.when + "." }));
     panel.appendChild(el("h4", { text: "Must be true before it advances" }));
     var ul = el("ul", { "class": "gate-items" });
     p.gate.forEach(function (g) { ul.appendChild(el("li", { text: g.text })); });

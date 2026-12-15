@@ -43,6 +43,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 v
 .ph[data-s="active"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
 .ph[data-s="done"] b::after { content: " \2713"; color: var(--ok); }
 .ph[data-s="skipped"] { opacity: .55; }
+.ph[data-s="optional"] { opacity: .7; border-style: dashed; }
 .replay { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin: 0 0 16px; padding: 10px 14px; border: 1px dashed var(--rule); border-radius: 10px; }
 .btn, select { font: 600 14px var(--sans); color: var(--ink); background: var(--panel); border: 1.5px solid var(--rule); border-radius: 8px; min-height: 44px; padding: 0 14px; cursor: pointer; }
 .speed { display: inline-flex; align-items: center; gap: 8px; font: 13px var(--mono); color: var(--muted); }

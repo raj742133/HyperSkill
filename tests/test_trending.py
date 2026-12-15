@@ -211,7 +211,7 @@ class CatalogTests(unittest.TestCase):
             self.assertIn("Done when", it["text"], it["name"])
         self.assertIn("proprietary", by["Windmill"]["desc"])
         self.assertIn("alpha", by["celld"]["text"])
-        self.assertEqual({i["phase"] for i in g["items"]}, {"operate", "launch", "scale", "foundation"})
+        self.assertEqual({i["phase"] for i in g["items"]}, {"ship", "launch", "scale", "foundation"})
 
     def test_a_selected_self_hosted_block_becomes_a_check_that_blocks_its_phase(self):
         with tempfile.TemporaryDirectory() as p:
@@ -219,7 +219,7 @@ class CatalogTests(unittest.TestCase):
             tracker(p, "catalog", "select", "selfhost/glitchtip")
             with open(os.path.join(p, ".hyperskill", "state.json"), encoding="utf-8") as f:
                 st = json.load(f)
-            self.assertEqual(st["extras"]["selfhost/glitchtip"]["phase"], "operate")
+            self.assertEqual(st["extras"]["selfhost/glitchtip"]["phase"], "ship")
             self.assertIn("Done when", st["extras"]["selfhost/glitchtip"]["text"])
 
     def test_the_new_skills_show_up_in_the_skills_group_without_hand_editing(self):

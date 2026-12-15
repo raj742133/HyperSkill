@@ -1,9 +1,9 @@
 ---
 name: hs-product
-description: HyperSkill phase 3 - build the frontend: design system first, then screens with loading/empty/error/success states, accessibility and mobile support. Use for UI work, design systems, pages, forms, accessibility audits, or checking the client bundle for leaked secrets.
+description: HyperSkill phase 4 - build the frontend: design system first, then screens with loading/empty/error/success states, accessibility and mobile support. Use for UI work, design systems, pages, forms, accessibility audits, or checking the client bundle for leaked secrets.
 ---
 
-# Phase 3 - Product (frontend)
+# Phase 4 - Product (frontend)
 
 Goal: a UI that looks designed rather than templated, handles every state, is accessible, and leaks nothing. Detail: `references/design-system.md`.
 

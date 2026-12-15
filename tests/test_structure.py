@@ -93,7 +93,11 @@ class StructureTests(unittest.TestCase):
             phases = json.load(f)["phases"]
         self.assertEqual([p["id"] for p in phases],
                          ["research", "plan", "design", "foundation", "product", "ship",
-                          "harden", "operate", "launch", "scale"])
+                          "harden", "launch", "scale"])
+        self.assertEqual([p["id"] for p in phases if p.get("optional")], ["scale"], "only scale is optional")
+        for p in phases:
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, "skills", p["skill"], "SKILL.md")), p["skill"])
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "skills", "hs-operate")), "operate was merged into ship")
 
     def test_the_local_check_script_and_pre_push_hook_exist_and_are_runnable(self):
         import stat

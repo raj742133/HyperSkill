@@ -41,7 +41,7 @@ def build(project, note=None, limit=400):
     for p in core.load_gates():
         items = [{"id": i["id"], "text": core.item_text(st, i), **({"needs": i["needs"]} if i.get("needs") else {})}
                  for i in p["gate"] if core.applies(st, i)]
-        phases.append({"id": p["id"], "title": p["title"], "skill": p["skill"], "items": items})
+        phases.append({"id": p["id"], "title": p["title"], "skill": p["skill"], "items": items, **({"optional": True} if p.get("optional") else {})})
     return {
         "project": st["name"], "tenancy": st["tenancy"],
         "note": note or "A recording of a real session, not a live one. Nothing was added or reordered.",

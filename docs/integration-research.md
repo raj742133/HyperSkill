@@ -35,9 +35,9 @@ These are services to run, not skills, so they became a **Self-hosted building b
 
 | Tool | Licence (checked) | Phase and check |
 |---|---|---|
-| **GlitchTip** | MIT | operate: Sentry-compatible error tracking; done when a deliberate error appears with a stack trace and an alert reaches a person |
-| **Gotify** | MIT | operate: alert delivery to phones; done when a failing health check notifies the phones that must get it |
-| **Windmill** | AGPL-3.0 and Apache-2.0 source; the prebuilt Community Edition has proprietary parts | operate: back-office jobs and tools; licence question recorded if shown to customers |
+| **GlitchTip** | MIT | ship (monitoring): Sentry-compatible error tracking; done when a deliberate error appears with a stack trace and an alert reaches a person |
+| **Gotify** | MIT | ship (monitoring): alert delivery to phones; done when a failing health check notifies the phones that must get it |
+| **Windmill** | AGPL-3.0 and Apache-2.0 source; the prebuilt Community Edition has proprietary parts | ship (monitoring): back-office jobs and tools; licence question recorded if shown to customers |
 | **Vikunja** | AGPL-3.0 | launch: where the waived checks and open questions become a to-do list with owners |
 | **celld** | Apache-2.0, alpha | scale: an exit plan for Cloudflare-based products; not the only production path while it is young; peer port kept private |
 

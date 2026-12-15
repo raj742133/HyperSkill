@@ -1,5 +1,5 @@
 ---
-description: Start or resume the HyperSkill pipeline (research to launch to scale)
+description: Start or resume the HyperSkill pipeline (research to launch; scale when needed)
 argument-hint: "[idea or phase]"
 ---
 

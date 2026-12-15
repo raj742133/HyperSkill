@@ -1,9 +1,9 @@
 ---
 name: hs-design
-description: HyperSkill phase 1b - design the product after research and planning and before any build: a written direction, design tokens, mockups of the core screens, measured contrast and the owner's approval. Calls the HyperSkill design pack (hyperskill-design) when it is installed and falls back to the built-in design system guide when it is not. Use after the plan phase, or when the user wants a look, tokens or mockups before code.
+description: HyperSkill phase 2 - design the product after research and planning and before any build: a written direction, design tokens, mockups of the core screens, measured contrast and the owner's approval. Calls the HyperSkill design pack (hyperskill-design) when it is installed and falls back to the built-in design system guide when it is not. Use after the plan phase, or when the user wants a look, tokens or mockups before code.
 ---
 
-# Phase 1b - Design (direction, tokens, screens)
+# Phase 2 - Design (direction, tokens, screens)
 
 Goal: decide how the product looks and feels **before** the foundation and product phases write code, so the build follows a design the owner approved instead of inventing one screen by screen. Output: `docs/design.md`, one tokens file, mockups in `docs/design/`, and the owner's approval. No product code yet.
 

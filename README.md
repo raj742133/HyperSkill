@@ -24,7 +24,7 @@ It exists because coding agents are good at saying "done". They are less good at
 
 | | What you get |
 |---|---|
-| **Nine gated phases** | Research, plan, foundation, product, ship, harden, operate, launch, scale. 72 checks; a phase moves on only with evidence a script accepts. |
+| **Eight gated phases, plus scale when you need it** | Research, plan, design, foundation, product, ship, harden, launch; scale is optional. 80 checks (4 of them in scale); a phase moves on only with evidence a script accepts. |
 | **A dashboard you can steer** | Chat with Claude (model and effort per message), a live preview you can have tested in Chrome, the skill plan, the picker, a board of helper agents. Locked to your browser. |
 | **Checks that defend themselves** | Signed state, refused fake evidence, four person-only checks behind a **Confirm** button, backups and `repair`, a local `scripts/check.sh`. |
 | **Helper agents by difficulty** | Haiku for lookups, Sonnet for coding at several efforts, Opus for architecture and review; change any tier per project to save cost. |
@@ -35,19 +35,21 @@ It exists because coding agents are good at saying "done". They are less good at
 
 ## How it works
 
-<img src="docs/img/r2/pipeline.svg" alt="The nine phases: research, plan, foundation, product, ship, harden, operate, launch, scale, with 72 checks between them" width="860">
+<img src="docs/img/r2/pipeline.svg" alt="The phases: research, plan, design, foundation, product, ship, harden, launch, and an optional scale phase, with 80 checks between them" width="860">
 
 | # | Phase | Skill | What it settles |
 |---|---|---|---|
 | 0 | Research | `hs-research` | Is this worth building? Problem, alternatives, demand evidence, risks, a go / pivot / stop call |
 | 1 | Plan | `hs-plan` | Requirements, architecture, decision records, project memory, a scaffold that boots |
-| 2 | Foundation | `hs-foundation` | Data and migrations, auth, authorisation, API conventions, jobs, payments if any |
-| 3 | Product | `hs-product` | Design system, every screen in every state, accessibility, a designer pass |
-| 4 | Ship | `hs-ship` | Git hygiene, CI/CD, tests that can fail, environments, rollback |
-| 5 | Harden | `hs-harden` | Threat model, independent security review, rate limits, caching |
-| 6 | Operate | `hs-operate` | Structured logs, error tracking, health checks, alerts and runbooks |
+| 2 | Design | `hs-design` | Direction, tokens and mockups the owner approves before any build; calls your design pack (`design-pack/`) |
+| 3 | Foundation | `hs-foundation` | Data and migrations, auth, authorisation, API conventions, jobs, payments if any |
+| 4 | Product | `hs-product` | Builds the screens from the approved design: every screen in every state, accessibility, a designer pass |
+| 5 | Ship | `hs-ship` | Git hygiene, CI/CD, tests that can fail, environments, rollback, and the monitoring that goes live with it: structured logs, error tracking, health checks, alerts and runbooks |
+| 6 | Harden | `hs-harden` | Threat model, independent security review, rate limits, caching |
 | 7 | Launch | `hs-launch` | Pre-launch audit, legal pages, launch copy and licences; hands any promo video to your own video skill if it is installed |
-| 8 | Scale | `hs-scale` | Load tests, measured optimisation, cost model |
+| 8 | Scale *(optional)* | `hs-scale` | Load tests, measured optimisation, cost model. Not part of every run: `hyperskill.py optin scale --reason ...` adds it when you ask or traffic grows |
+
+Monitoring used to be a phase of its own (operate); its eight checks now sit in ship, so a deploy is not finished until someone would hear about it breaking. A project started before this keeps every record: `hyperskill.py` moves operate's results into ship the first time it reads the state.
 
 ### What makes it more than a checklist
 

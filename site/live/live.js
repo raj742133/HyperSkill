@@ -18,7 +18,7 @@
   let editing = null; // { id, kind: "pass" | "waive", value } while a check's inline form is open
   const token = document.querySelector('meta[name="hs-token"]')?.content || "";
 
-  const GROUP = { file: "files", test: "tests", gate_pass: "gates", gate_waive: "gates", check_failed: "gates", refused: "gates", advance: "gates", skip: "gates", decision: "notes", note: "notes", skill: "notes" };
+  const GROUP = { file: "files", test: "tests", gate_pass: "gates", gate_waive: "gates", check_failed: "gates", refused: "gates", advance: "gates", skip: "gates", optin: "gates", decision: "notes", note: "notes", skill: "notes" };
   const KIND_LABEL = { building: "Building", testing: "Testing", reviewing: "Reviewing", waiting: "Waiting for you", done: "Done" };
 
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
@@ -62,6 +62,7 @@
       case "skill": tag = "Skill"; kind = e.action === "skipped" ? "note" : "go"; main.append(e.text); break;
       case "agent": tag = "Helper"; kind = "go"; main.append(e.text); break;
       case "skip": tag = "Skipped"; kind = "warn"; main.append(e.text); sub = short(e.reason || "", 200); break;
+      case "optin": tag = "Added"; kind = "go"; main.append(e.text); break;
       default: tag = e.type === "init" ? "Start" : "Note"; main.append(e.text || e.type);
     }
     return { tag, kind, main, sub };
@@ -118,7 +119,7 @@
     const frag = document.createDocumentFragment();
     state.phases.forEach((p, i) => {
       const li = el("li", "ph"); li.dataset.s = p.status;
-      li.append(el("b", "", `${i} ${p.id}`), el("span", "", `${p.done}/${p.total} checks`));
+      li.append(el("b", "", `${i} ${p.id}`), el("span", "", `${p.done}/${p.total} checks${p.status === "optional" ? " · optional" : ""}`));
       const m = el("div", "meter"), bar = el("i"); bar.style.width = p.total ? `${Math.round((100 * p.done) / p.total)}%` : "0%";
       m.append(bar); li.append(m); frag.append(li);
     });
@@ -126,7 +127,8 @@
     $("proj").textContent = state.name ? `${state.name}${state.tenancy ? " · tenancy " + state.tenancy : ""}` : "";
     const b = $("banner");
     b.hidden = state.current !== null || !state.phases.length;
-    if (!b.hidden) b.textContent = "Every phase is finished.";
+    const left = state.phases.filter((p) => p.status === "optional").map((p) => p.id);
+    if (!b.hidden) b.textContent = left.length ? `Every required phase is finished. Optional, added only when needed: ${left.join(", ")}.` : "Every phase is finished.";
   }
 
   function drawPanels() {
@@ -765,7 +767,7 @@
     events = [];
     state = {
       name: replay.project, tenancy: replay.tenancy, current: replay.phases[0].id, decisions: [],
-      phases: replay.phases.map((p, i) => ({ id: p.id, title: p.title, skill: p.skill, status: i === 0 ? "active" : "pending", done: 0, total: p.items.length,
+      phases: replay.phases.map((p, i) => ({ id: p.id, title: p.title, skill: p.skill, status: i === 0 ? "active" : (p.optional ? "optional" : "pending"), done: 0, total: p.items.length,
         items: p.items.map((it) => ({ id: it.id, text: it.text, state: "open", needs: it.needs })) })),
     };
     replay.pos = 0;

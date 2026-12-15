@@ -1,4 +1,4 @@
-# Operate reference
+# Monitoring reference (ship phase: logs, errors, health, alerts, runbooks)
 
 Learn something is wrong before a customer emails, and know what to do next. Named tools are examples; the owner chooses.
 
