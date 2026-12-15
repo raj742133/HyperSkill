@@ -76,6 +76,7 @@ import hs_preview  # noqa: E402
 import hs_work as workmod  # noqa: E402
 import hs_adopt as adoptmod  # noqa: E402
 import hs_e2e as e2emod  # noqa: E402
+import hs_research as research  # noqa: E402
 GATES_PATH = os.path.join(_HERE, "..", "skills", "hyperskill", "gates.json")
 INTEGRATIONS_PATH = os.path.join(_HERE, "..", "skills", "hyperskill", "integrations.json")
 
@@ -194,6 +195,7 @@ def save_state(root, st):
         f.write(_sign(root, data) + "\n")
     os.replace(tmp, path)
     os.replace(sig_tmp, sig_file(root))
+    activity.ensure_gitignore(root)
     if not os.path.exists(path + ".bak"):
         with open(path + ".bak", "wb") as f:
             f.write(data)
@@ -272,31 +274,60 @@ def check_tenancy(value):
     return value
 
 
-EVIDENCE_HINT = ("evidence must point at something checkable: a file path (docs/x.md), a backticked command, "
-                 "or a count with a unit (12 tests, 40 ms). 'done' or 'looks fine' is not evidence.")
+EVIDENCE_HINT = ("evidence must point at something checkable: a file path (docs/x.md), a link, "
+                 "or a count with a unit (12 tests, 40 ms). 'done' or 'looks fine' is not evidence. "
+                 "A command written in the evidence is not run: to prove a check with a command, use --run ID --cmd COMMAND.")
+PATH_TOKEN = re.compile(r"[\w.-]*[\w-]/[\w./-]*|[\w-][\w.-]*\.[A-Za-z0-9]{1,5}")
+
+
+def backticked(text):
+    """(paths, commands) written between backticks. A single token that looks like a file is a path; anything else is a command."""
+    paths, cmds = [], []
+    for m in re.finditer(r"`([^`]+)`", text):
+        v = m.group(1).strip()
+        (paths if PATH_TOKEN.fullmatch(v) and not v.startswith(("-", "http")) else cmds).append(v)
+    return paths, cmds
 
 
 def evidence_is_concrete(text):
+    """True when the evidence names a file, a link or a count. A backticked command alone is not enough: nothing runs it."""
     t = text.strip()
     if len(t) < 20:
         return False
-    return bool(re.search(r"`[^`]+`|[\w.-]+/[\w./-]+|\b[\w-]+\.(md|js|ts|py|json|yml|yaml|html|css|sh|sql|txt|png|jpg|pdf)\b"
-                          r"|\b\d+(\.\d+)?\s*(tests?|requests?|ms|s|%|checks?|files?|findings?|pass(ed)?|fail(ed)?)\b", t))
+    paths, _ = backticked(t)
+    plain = re.sub(r"`[^`]*`", " ", t) + " " + " ".join(paths)
+    return bool(re.search(r"https?://\S+|[\w.-]+/[\w./-]+|\b[\w-]+\.(md|js|ts|py|json|yml|yaml|html|css|sh|sql|txt|png|jpg|pdf)\b"
+                          r"|\b\d+(\.\d+)?\s*(tests?|requests?|ms|s|%|checks?|files?|findings?|pass(ed)?|fail(ed)?)\b", plain))
 
 
 CITED = re.compile(r"(?<![\w/.:-])((?:[\w.-]+/)*[\w-][\w.-]*\.(?:md|js|jsx|mjs|ts|tsx|py|json|yml|yaml|html|css|sh|sql|txt|png|jpg|jpeg|svg|pdf|toml|go|rs|rb|php|java))\b")
 SKIP_DIRS = {"node_modules", ".git", "__pycache__", ".venv", "venv", "dist", "build", ".next"}
 
 
+def _has_content(path):
+    """A directory, or a file with something in it besides whitespace. An empty file is not evidence."""
+    if os.path.isdir(path):
+        return True
+    try:
+        with open(path, "rb") as f:
+            return bool(f.read(4096).strip()) or os.path.getsize(path) > 4096
+    except OSError:
+        return False
+
+
 def missing_cited_files(root, text):
-    """Files named in the evidence that are not in the project. A claim about a file that does not exist is not evidence."""
-    plain = re.sub(r"`[^`]*`|https?://\S+", " ", text)  # commands and links are not files of this project
+    """Files named in the evidence that are not in the project, or are empty. A claim about a file that does not exist is not evidence."""
+    paths, _ = backticked(text)
+    plain = re.sub(r"`[^`]*`|https?://\S+", " ", text) + " " + " ".join(paths)  # commands and links are not files of this project; backticked paths are
     missing, bare = [], []
     for m in CITED.finditer(plain):
         name = m.group(1)
         if re.fullmatch(r"\d[\d.]*", name.split(".")[0]) or name.lower().startswith(("e.g", "i.e")):
             continue
-        if os.path.exists(os.path.join(root, name)):
+        full = os.path.join(root, name)
+        if os.path.exists(full):
+            if not _has_content(full):
+                missing.append(name + " (empty)")
             continue
         (missing if "/" in name else bare).append(name)
     if bare:  # a bare file name is fine when it exists anywhere in the project
@@ -322,6 +353,22 @@ def trivial_command(cmd):
     if not parts or all(TRIVIAL.match(x) for x in parts):
         return "it only prints something or does nothing, so it passes whether or not the work exists"
     return None
+
+
+def person_key_ok(root):
+    """True only for the person at the dashboard: the confirm key is handed to the dashboard's own commands, never to Claude."""
+    want = (os.environ.get("HYPERSKILL_CONFIRM_KEY") or "").strip()
+    try:
+        with open(os.path.join(root, ".hyperskill", "live.key"), encoding="utf-8") as f:
+            have = f.read().strip()
+    except OSError:
+        have = ""
+    return bool(have) and hmac.compare_digest(want, have)
+
+
+def research_problems(root, st, phase_id, item_id):
+    """The research gate reads docs/research.md: a check about the file passes only when its section backs it."""
+    return research.problems(root, item_id, st) if phase_id == "research" else []
 
 
 def confirmed(st, phase, item):
@@ -442,6 +489,9 @@ def cmd_gate(args):
         need = [i for i in ph["gate"] if i["id"] == args.run_id and i.get("confirm") and not confirmed(st, ph["id"], i["id"])]
         if need:
             die("'%s' needs the user's own confirmation first: ask them to press Confirm on it in the dashboard (Checks), then record it." % args.run_id)
+        why_not = research_problems(args.root, st, ph["id"], args.run_id)
+        if why_not:
+            die("'%s' cannot pass yet: %s. Nothing recorded." % (args.run_id, "; ".join(why_not)))
         if vacuous_negated_check(args.cmd):
             die("this check negates a grep (`! grep ...`), which also passes when the file or directory does not exist. "
                 "Add a positive guard, e.g. `test -d src && ! grep -rn PATTERN src`. Nothing recorded.")
@@ -480,6 +530,9 @@ def cmd_gate(args):
             if any(i["id"] == gid and i.get("confirm") and not confirmed(st, ph["id"], gid) for i in ph["gate"]):
                 die("'%s' needs the user's own confirmation: ask them to press Confirm on it in the dashboard (Checks), then pass it with your evidence. "
                     "Their word cannot come from you." % gid)
+            why_not = research_problems(args.root, st, ph["id"], gid)
+            if why_not:
+                die("'%s' cannot pass yet: %s. Nothing recorded." % (gid, "; ".join(why_not)))
             rec[gid] = {"state": "passed", "evidence": args.evidence.strip(), "at": now()}
             activity.append(args.root, "gate_pass", "%s/%s passed" % (ph["id"], gid), phase=ph["id"], item=gid,
                             label=next((item_text(st, i) for i in ph["gate"] if i["id"] == gid), gid), evidence=args.evidence.strip())
@@ -490,21 +543,15 @@ def cmd_gate(args):
         for gid in csv(args.waive_ids):
             if gid not in valid:
                 die("'%s' is not a gate item of phase %s" % (gid, ph["id"]))
-            if any(i["id"] == gid and i.get("confirm") and not confirmed(st, ph["id"], gid) for i in ph["gate"]):
-                die("'%s' is about what the user knows or decided, so it cannot be waived on their behalf. Ask them to Confirm it in the dashboard, or, if no person "
-                    "is available, mark that with `config --unavailable human` and use --waive-unavailable (it stays on the launch to-do list)." % gid)
+            if any(i["id"] == gid and i.get("confirm") and not confirmed(st, ph["id"], gid) for i in ph["gate"]) and not person_key_ok(args.root):
+                die("'%s' is about what the user knows or decided, so it cannot be waived on their behalf. Ask them to Confirm it in the dashboard, "
+                    "or to waive it there themselves." % gid)
             rec[gid] = {"state": "waived", "reason": args.reason.strip(), "at": now()}
             activity.append(args.root, "gate_waive", "%s/%s waived" % (ph["id"], gid), phase=ph["id"], item=gid,
                             label=next((item_text(st, i) for i in ph["gate"] if i["id"] == gid), gid), reason=args.reason.strip())
             touched.append(gid)
     if args.confirm_id:
-        want = (os.environ.get("HYPERSKILL_CONFIRM_KEY") or "").strip()
-        try:
-            with open(os.path.join(args.root, ".hyperskill", "live.key"), encoding="utf-8") as f:
-                have = f.read().strip()
-        except OSError:
-            have = ""
-        if not have or not hmac.compare_digest(want, have):
+        if not person_key_ok(args.root):
             die("only the person using the dashboard can confirm: press Confirm on the check there. (This command needs the dashboard's key, which Claude does not have.)")
         if args.confirm_id not in valid:
             die("'%s' is not a gate item of phase %s" % (args.confirm_id, ph["id"]))
@@ -516,15 +563,23 @@ def cmd_gate(args):
     if args.waive_unavailable:
         if not st["unavailable"]:
             die("nothing is marked unavailable. Set it with: hyperskill.py config --unavailable host,provider,device,human")
+        person = person_key_ok(args.root)
+        kept = []
         for item in ph["gate"]:
             lacking = [n for n in item.get("needs", []) if n in st["unavailable"]]
+            if applies(st, item) and item["id"] not in rec and lacking and item.get("confirm") and not person:
+                kept.append(item["id"])  # the user's own call: only the person at the dashboard can waive it, even when no one is around
+                continue
             if applies(st, item) and item["id"] not in rec and lacking:
                 rec[item["id"]] = {"state": "waived", "at": now(), "unavailable": lacking,
                                    "reason": "needs %s, which this environment does not have. Revisit before a real launch." % "+".join(lacking)}
                 activity.append(args.root, "gate_waive", "%s/%s waived: needs %s" % (ph["id"], item["id"], "+".join(lacking)),
                                 phase=ph["id"], item=item["id"], label=item_text(st, item), reason=rec[item["id"]]["reason"])
                 touched.append(item["id"])
-        if not touched:
+        if kept:
+            print("kept open: %s. %s the user's own call, so only they can waive it (in the dashboard); marking a person unavailable does not."
+                  % (", ".join(kept), "It is" if len(kept) == 1 else "They are"))
+        if not touched and not kept:
             print("(no open item in %s needs something unavailable)" % ph["id"])
     if touched:
         save_state(args.root, st)
@@ -658,6 +713,12 @@ def cmd_advance(args):
         activity.append(args.root, "refused", "Cannot leave %s: %d check%s still open" % (cur["id"], len(open_ids), "" if len(open_ids) == 1 else "s"),
                         phase=cur["id"], open=",".join(open_ids))
         die("gate not clear for '%s'. Open items: %s" % (cur["id"], ", ".join(open_ids)))
+    stale = ["%s (%s)" % (gid, "; ".join(why)) for gid, r in st["phases"][cur["id"]]["gate"].items()
+             if r.get("state") == "passed" for why in [research_problems(args.root, st, cur["id"], gid)] if why]
+    if stale:  # the file changed after the check passed: what passed must still be true when the phase ends
+        activity.append(args.root, "refused", "Cannot leave %s: docs/research.md no longer backs %d passed check%s" % (cur["id"], len(stale), "" if len(stale) == 1 else "s"),
+                        phase=cur["id"], open=",".join(x.split(" ")[0] for x in stale))
+        die("docs/research.md no longer backs these passed checks: %s. Fix the file; nothing advanced." % "; ".join(stale))
     waiting = brief.open_blocking(st)
     if waiting:
         activity.append(args.root, "refused", "Cannot leave %s: %d question%s about the brief still open" % (cur["id"], len(waiting), "" if len(waiting) == 1 else "s"),
@@ -678,7 +739,10 @@ def cmd_advance(args):
             "(the user picked them in the catalogue)." % (cur["id"], ", ".join(i for i, _ in open_x)))
     undecided = skills.undecided_core(sys.modules[__name__], args.root, st, cur["id"])
     if undecided:
-        print("note: skills not decided in %s: %s (hyperskill.py skills %s)" % (cur["id"], ", ".join(undecided), cur["id"]))
+        activity.append(args.root, "refused", "Cannot leave %s: core skill%s not decided" % (cur["id"], "" if len(undecided) == 1 else "s"),
+                        phase=cur["id"], open=",".join(undecided))
+        die("skills not decided in %s: %s. Record each with `hyperskill.py skills use SLOT --why ...` (say if you used the fallback) "
+            "or `skills skip SLOT --why ...`; see `hyperskill.py skills --phase %s`." % (cur["id"], ", ".join(undecided), cur["id"]))
     st["phases"][cur["id"]]["status"] = "done"
     st["phases"][cur["id"]]["completed"] = now()
     ids = [p["id"] for p in phases]

@@ -9,7 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _auth import confirm_items, seed_docs  # noqa: E402
+from _auth import confirm_items, research_ready, seed_docs  # noqa: E402
 import hs_activity as activity  # noqa: E402
 
 TRACKER = os.path.join(SCRIPTS, "hyperskill.py")
@@ -191,12 +191,13 @@ class TrackerLogsItsActionsTests(unittest.TestCase):
         run(self.p, "gate", "research", "--pass", "risks-listed", "--evidence", "docs/research.md section 6: 5 risks")
         run(self.p, "gate", "research", "--waive", "user-evidence", "--reason", "no users yet")
         run(self.p, "config", "--unavailable", "human")
-        run(self.p, "gate", "research", "--waive-unavailable")
+        out = run(self.p, "gate", "research", "--waive-unavailable").stdout
+        self.assertIn("kept open: go-no-go", out)
         evs = events(self.p)
         self.assertEqual([e["item"] for e in evs if e["type"] == "gate_pass"], ["risks-listed"])
         waived = [e["item"] for e in evs if e["type"] == "gate_waive"]
         self.assertIn("user-evidence", waived)
-        self.assertIn("go-no-go", waived)
+        self.assertNotIn("go-no-go", waived, "the go / no-go call is the user's: marking a person unavailable does not waive it")
         self.assertEqual(next(e for e in evs if e["type"] == "gate_waive")["reason"], "no users yet")
 
     def test_advance_refusal_and_success_are_recorded(self):
@@ -205,6 +206,7 @@ class TrackerLogsItsActionsTests(unittest.TestCase):
         self.assertEqual(refused["type"], "refused")
         self.assertIn("problem-statement", refused["open"])
         ids = "problem-statement,alternatives-mapped,user-evidence,risks-listed,go-no-go"
+        research_ready(self.p)
         confirm_items(self.p, "research")
         run(self.p, "gate", "research", "--pass", ids, "--evidence", "docs/research.md section 1: all five")
         self.assertEqual(run(self.p, "advance").returncode, 0)

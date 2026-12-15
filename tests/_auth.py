@@ -58,13 +58,43 @@ def confirm_items(root, phase=None):
         os.remove(key_path)
 
 
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+
+
 def seed_docs(root):
-    """The files that tests cite as evidence, so a pass really can point at something that exists."""
-    for rel in ("docs/evidence.md", "docs/research.md", "docs/security/audit.md", "docs/system-design.md", "docs/launch.md"):
+    """The files that tests cite as evidence, so a pass really can point at something that exists.
+    docs/research.md is a filled-in research file, because the research gate reads its sections."""
+    for rel in ("docs/evidence.md", "docs/security/audit.md", "docs/system-design.md", "docs/launch.md", "docs/interviews/2026-12-14-owner-a.md"):
         path = os.path.join(root, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write("test evidence\n")
+    with open(os.path.join(FIXTURES, "research.md"), encoding="utf-8") as src, open(os.path.join(root, "docs", "research.md"), "w", encoding="utf-8") as f:
+        f.write(src.read())
+
+
+def decide_core(root, phase):
+    """Record a decision on every core skill of a phase, as the conductor must before `advance` lets the phase end."""
+    import json
+    import subprocess
+    base = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(base, "skills", "hyperskill", "orchestration.json"), encoding="utf-8") as f:
+        rows = json.load(f)["phases"].get(phase, [])
+    for r in rows:
+        if r["need"] == "core":
+            subprocess.run([sys.executable, os.path.join(base, "scripts", "hyperskill.py"), "--root", root, "skills", "skip", r["slot"],
+                            "--phase", phase, "--why", "test: not needed here"], check=True, capture_output=True)
+
+
+def research_ready(root):
+    """Seed the files, then do what the research gate wants besides them: a recorded go decision and a decision on the core skill.
+    Use it in tests that are about something else and only need the research phase to be passable."""
+    import subprocess
+    seed_docs(root)
+    tracker = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "hyperskill.py")
+    for argv in (("decide", "--title", "Build it", "--choice", "go", "--why", "test", "--phase", "research"),
+                 ("skills", "use", "deep-research", "--phase", "research", "--why", "test: hs-researcher fallback")):
+        subprocess.run([sys.executable, tracker, "--root", root, *argv], check=True, capture_output=True)
 
 
 def write_state(root, st):

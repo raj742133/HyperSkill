@@ -13,7 +13,7 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _auth  # noqa: E402,F401  (signs test clients in to the dashboard)
-from _auth import confirm_items, seed_docs  # noqa: E402,F401
+from _auth import confirm_items, decide_core, seed_docs  # noqa: E402,F401
 import hs_live  # noqa: E402
 
 TRACKER = os.path.join(SCRIPTS, "hyperskill.py")
@@ -51,6 +51,7 @@ class Base(unittest.TestCase):
 
     def clear_research(self):
         confirm_items(self.p, "research")
+        decide_core(self.p, "research")
         tracker(self.p, "gate", "research", "--waive", gate_ids(0), "--reason", "test run")
 
 

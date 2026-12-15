@@ -1,6 +1,6 @@
 ---
 name: hs-reviewer
-description: Independent, read-only reviewer for HyperSkill. Use for design stress-tests, security reviews, test-quality reviews and scaling-readiness reviews so the review comes from a fresh context that did not write the code.
+description: Independent, read-only reviewer for HyperSkill. Use for research critiques (the case against an idea), design stress-tests, security reviews, test-quality reviews and scaling-readiness reviews so the review comes from a fresh context that did not write the code.
 tools: Read, Grep, Glob, Bash
 model: opus
 effort: medium

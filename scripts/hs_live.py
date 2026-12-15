@@ -176,6 +176,16 @@ def text_field(body, name, limit=500, required=True):
     return v.strip()
 
 
+def person_env(root):
+    """The dashboard's key, for the tracker commands only the person may run. None when the key file is missing."""
+    try:
+        with open(key_file(root), encoding="utf-8") as f:
+            key = f.read().strip()
+    except OSError:
+        return None
+    return {"HYPERSKILL_CONFIRM_KEY": key} if key else None
+
+
 def run_tracker(root, *argv, env=None):
     r = subprocess.run([sys.executable, os.path.join(_HERE, "hyperskill.py"), "--root", root, *argv],
                        capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL, env=dict(os.environ, **env) if env else None)
@@ -214,11 +224,11 @@ def perform(root, action, body, runner=None):
     if action == "pass":
         ph = phase()
         return run_tracker(root, "gate", ph["id"], "--pass", item(ph), "--evidence", text_field(body, "evidence"))
-    if action == "waive":
+    if action == "waive":  # the person at the dashboard: their key lets them waive a check that is their own call, which Claude cannot
         ph = phase()
-        return run_tracker(root, "gate", ph["id"], "--waive", item(ph), "--reason", text_field(body, "reason"))
+        return run_tracker(root, "gate", ph["id"], "--waive", item(ph), "--reason", text_field(body, "reason"), env=person_env(root))
     if action == "waive_unavailable":
-        return run_tracker(root, "gate", phase()["id"], "--waive-unavailable")
+        return run_tracker(root, "gate", phase()["id"], "--waive-unavailable", env=person_env(root))
     if action == "advance":
         return run_tracker(root, "advance")
     if action == "skip":

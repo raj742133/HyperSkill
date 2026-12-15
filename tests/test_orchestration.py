@@ -13,7 +13,7 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _auth  # noqa: E402,F401  (signs test clients in to the dashboard)
-from _auth import confirm_items, seed_docs  # noqa: E402,F401
+from _auth import confirm_items, decide_core, seed_docs  # noqa: E402,F401
 import hs_live  # noqa: E402
 
 TRACKER = os.path.join(SCRIPTS, "hyperskill.py")
@@ -111,7 +111,7 @@ class PlanTests(unittest.TestCase):
         tracker(self.p, "skills", "use", "video-analysis", "--why", "competitor demo video", "--provider", "watch")
         self.assertEqual(self.rows()["video-analysis"]["decision_provider"], "watch")
 
-    def test_advance_warns_about_undecided_core_skills_prints_the_next_plan_and_releases_pulls(self):
+    def test_advance_refuses_undecided_core_skills_then_prints_the_next_plan_and_releases_pulls(self):
         tracker(self.p, "skills", "pull", "taste-skill", "--phase", "research", "--why", "x")
         with open(os.path.join(self.p, ".hyperskill", "state.json"), encoding="utf-8") as f:
             st = json.load(f)
@@ -120,8 +120,13 @@ class PlanTests(unittest.TestCase):
         ids = ",".join(i["id"] for i in load("gates.json")["phases"][0]["gate"])
         confirm_items(self.p, "research")
         tracker(self.p, "gate", "research", "--waive", ids, "--reason", "test run")
+        r = tracker(self.p, "advance", check=False)
+        self.assertNotEqual(r.returncode, 0, "a core skill nobody decided on is not a note: the phase does not end")
+        self.assertIn("skills not decided in research: deep-research", r.stderr)
+        self.assertIn("skills --phase research", r.stderr, "the hint is a command that works")
+        self.assertEqual(tracker(self.p, "skills", "--phase", "research").returncode, 0)
+        tracker(self.p, "skills", "use", "deep-research", "--why", "used the hs-researcher fallback")
         out = tracker(self.p, "advance").stdout
-        self.assertIn("skills not decided in research: deep-research", out)
         self.assertIn("Skills for phase plan", out)
         self.assertIn("released at the end of research: taste-skill", out)
         self.assertFalse(os.path.exists(os.path.join(self.p, ".claude", "skills", "taste-skill")))
@@ -130,6 +135,7 @@ class PlanTests(unittest.TestCase):
         tracker(self.p, "skills", "pull", "karpathy-skills", "--why", "discipline")
         ids = ",".join(i["id"] for i in load("gates.json")["phases"][0]["gate"])
         confirm_items(self.p, "research")
+        decide_core(self.p, "research")
         tracker(self.p, "gate", "research", "--waive", ids, "--reason", "test run")
         out = tracker(self.p, "advance").stdout
         self.assertNotIn("released", out)

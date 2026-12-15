@@ -1,5 +1,21 @@
 # Changelog
 
+## Unreleased
+
+**Research phase**
+
+- The research gate reads `docs/research.md`: each check looks at its own section (problem in your own words, at least 3 alternatives with links, demand evidence with a link or an interview note, at least 3 risks with a cheapest test, a critique and a go / pivot / stop verdict). An empty file or the bare template passes nothing, by `--pass` or `--run`, and `advance` checks again that what passed still holds.
+- A critique step: the read-only `hs-reviewer` argues the case against, and the answers go in the new section 7 of the template before the recommendation.
+- `go-no-go` also needs the call recorded with `decide` in the research phase.
+- `user-evidence` no longer needs a person: web threads count when linked. Marking a person unavailable no longer lets Claude waive a check that is the user's own call; the person can still waive it from the dashboard.
+- A phase no longer ends while a core skill is undecided (it was only a note), and the hint now names a command that works (`skills --phase P`).
+- `hs-researcher` agents run one at a time unless the user says parallel is fine.
+
+**Evidence and secrets (all phases)**
+
+- A command written in `--evidence` no longer counts: nothing ran it. Use `--run`. Backticked file paths are checked like plain ones, and an empty file is not evidence.
+- `.hyperskill/.gitignore` now ignores the signing key, the dashboard key, the signature, backups, locks and temp files, and an older ignore file gets the missing lines.
+
 ## 0.2.0 (2026-11-16)
 
 **New**
