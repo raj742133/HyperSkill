@@ -381,11 +381,11 @@ class NewProviderTests(IntegrationBase):
         self.assertEqual(self.resolve("implementation-discipline")["use"], "superpowers")
 
     def test_project_level_agents_dir_is_detected(self):
-        d = os.path.join(self.proj, ".agents", "skills", "ui-ux-pro-max")
+        d = os.path.join(self.proj, ".agents", "skills", "design-taste-frontend")
         os.makedirs(d)
         with open(os.path.join(d, "SKILL.md"), "w", encoding="utf-8") as f:
-            f.write("---\nname: ui-ux-pro-max\ndescription: x\n---\n")
-        self.assertEqual(self.resolve("design-system-generation")["use"], "ui-ux-pro-max")
+            f.write("---\nname: design-taste-frontend\ndescription: x\n---\n")
+        self.assertEqual(self.resolve("design-direction")["use"], "taste-skill")
 
     def test_hosted_and_remote_fetching_providers_are_opt_in(self):
         out = {r["id"]: r for r in json.loads(self.irun("integrations", "list", "--json").stdout)}

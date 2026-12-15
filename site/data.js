@@ -4,14 +4,14 @@ window.HS = {
   "phases": 10,
   "gateItems": 76,
   "adoptItems": 0,
-  "slots": 44,
-  "providers": 45,
-  "tests": 440,
-  "packs": 17,
-  "picks": 822
+  "slots": 43,
+  "providers": 44,
+  "tests": 439,
+  "packs": 16,
+  "picks": 427
  },
  "policyCounts": {
-  "recommended": 19,
+  "recommended": 18,
   "opt-in": 18,
   "blocked-if-commercial": 1,
   "reference-only": 5,
@@ -111,7 +111,6 @@ window.HS = {
     "design-pack",
     "design-direction",
     "design-reference",
-    "design-system-generation",
     "icons",
     "animation",
     "logo-design",
@@ -210,7 +209,6 @@ window.HS = {
     "browser-verify",
     "a11y-audit",
     "design-reference",
-    "design-system-generation",
     "icons",
     "implementation-discipline",
     "copy-review",
@@ -743,21 +741,6 @@ window.HS = {
     "MCP server with network access and file writes into the project",
     "each icon collection has its own licence (some need attribution or restrict commercial use): record the chosen collection's licence",
     "upstream icon source not verified"
-   ]
-  },
-  {
-   "id": "ui-ux-pro-max",
-   "name": "UI UX Pro Max",
-   "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-   "kind": "skill+cli",
-   "license": "MIT",
-   "policy": "recommended",
-   "slots": [
-    "design-system-generation"
-   ],
-   "risks": [
-    "global npm install of a third-party CLI",
-    "overlaps taste-skill: pick ONE design-direction voice per project and record it as a decision"
    ]
   },
   {

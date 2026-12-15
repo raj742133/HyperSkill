@@ -3,11 +3,10 @@
 
   build_catalog.py [--check]
 
-Reads the bundled packs (Sitewright's own `--list` / `--list-effects`, UI UX Pro Max's data tables, every pack's skills, Impeccable's
+Reads the bundled packs (Sitewright's own `--list` / `--list-effects`, every pack's skills, Impeccable's
 commands, Hyperfigure's examples) and the hand-written lists in catalog_data.py. `--check` exits 1 when the committed file is out of
 date. Needs node for the Sitewright listing. Standard library only.
 """
-import csv
 import glob
 import json
 import os
@@ -143,33 +142,6 @@ def sitewright_groups():
     return groups
 
 
-# ---------------------------------------------------------------- UI UX Pro Max
-def read_csv(name):
-    path = os.path.join(ROOT, "packs", "ui-ux-pro-max", "skills", "ui-ux-pro-max", "data", name)
-    with open(path, encoding="utf-8", newline="") as f:
-        return list(csv.DictReader(f))
-
-
-def uiux_groups():
-    g = []
-    styles = [item("uu-styles", r["Style Category"], "%s. Best for: %s" % (r["Keywords"][:150].strip(), r["Best For"][:110].strip()), "product", "build",
-                   key=slug(r["Style Category"]), sub=r["Type"], tags=[t for t in (r.get("Era/Origin", "").strip(),) if t], exclusive="uu-styles")
-              for r in read_csv("styles.csv")]
-    g.append(group("uu-styles", "UI UX Pro Max: visual styles", "ui-ux-pro-max", "Pick one overall style; the skill then derives tokens, effects and do-and-don't rules from it.", "build", styles, exclusive=True))
-    land = [item("uu-landing", r["Pattern Name"], "Sections: %s" % r["Section Order"][:170], "product", "build", key=slug(r["Pattern Name"]),
-                 tags=["CTA: " + r["Primary CTA Placement"][:40]], exclusive="uu-landing") for r in read_csv("landing.csv")]
-    g.append(group("uu-landing", "UI UX Pro Max: landing page patterns", "ui-ux-pro-max", "Pick the section order and call-to-action pattern for the landing page.", "build", land, exclusive=True))
-    fonts = [item("uu-fonts", r["Font Pairing Name"], "%s + %s. %s" % (r["Heading Font"], r["Body Font"], r["Mood/Style Keywords"][:90]), "product", "build",
-                  key=slug(r["Font Pairing Name"]), sub=r["Category"], exclusive="uu-fonts", fonts=[r["Heading Font"], r["Body Font"]]) for r in read_csv("typography.csv")]
-    g.append(group("uu-fonts", "UI UX Pro Max: font pairings", "ui-ux-pro-max", "Pick one heading and body pairing. Check each font's licence (the skill ships them with their Google Fonts licences).", "build", fonts, exclusive=True))
-    pal = []
-    for r in read_csv("colors.csv"):
-        pal.append(item("uu-palettes", r["Product Type"], r["Notes"][:140], "product", "build", key=slug(r["Product Type"]), exclusive="uu-palettes",
-                        swatch=[r["Primary"], r["Secondary"], r["Accent"], r["Background"], r["Foreground"]]))
-    g.append(group("uu-palettes", "UI UX Pro Max: colour palettes", "ui-ux-pro-max", "Pick one palette by product type; the swatches are primary, secondary, accent, background and text.", "build", pal, exclusive=True))
-    return g
-
-
 # ---------------------------------------------------------------- skills of every pack, Impeccable commands, Hyperfigure examples
 def frontmatter(path):
     with open(path, encoding="utf-8") as f:
@@ -189,7 +161,7 @@ def frontmatter(path):
 
 
 PACK_PHASES = {
-    "impeccable": "product", "taste-skill": "product", "emil-skills": "product", "ui-ux-pro-max": "product", "better-icons": "product",
+    "impeccable": "product", "taste-skill": "product", "emil-skills": "product", "better-icons": "product",
     "slopmonster": "launch", "hyperframes": "launch", "watch": "research", "cloudflare-security-audit": "harden",
     "superpowers": "foundation", "ponytail": "foundation", "karpathy-skills": "plan", "sitewright": "product",
 }
@@ -249,10 +221,10 @@ def curated_groups():
     g.append(group("addons", "Features to add to the site", "hyperskill", "Things Claude can add while keeping your design. Each one you select becomes a check.", "track",
                    [item("addons", n, d, ph, "track", key=slug(n), text="%s: %s" % (n, d), tags=[h] if h else [], rec=False) for n, ph, d, h in data.ADDONS]))
     g.append(group("styles-popular", "Popular visual styles (with build rules)", "hyperskill",
-                   "The ten styles people ask for by name. Claude follows the rules in skills/hs-product/references/style-recipes.md for the one you pick: the recipe, the traps and the checks. One style per product: a pick here replaces a pick in the big UI UX Pro Max list.", "build",
-                   [item("styles-popular", n, d, "product", "build", key=slug(n), exclusive="uu-styles", media={"kind": "svg", "src": "uu-styles/%s.svg" % uu},
-                         demo="styles-popular/%s.html" % slug(n) if os.path.exists(os.path.join(PREVIEWS_DIR, "styles-popular", slug(n) + ".html")) else None) for n, uu, d in data.POPULAR_STYLES],
-                   exclusive="uu-styles"))  # shares one exclusive set with the big style list: one style per product
+                   "The ten styles people ask for by name. Claude follows the rules in skills/hs-product/references/style-recipes.md for the one you pick: the recipe, the traps and the checks. One style per product: a pick here replaces an earlier pick.", "build",
+                   [item("styles-popular", n, d, "product", "build", key=slug(n), exclusive="styles-popular", media={"kind": "svg", "src": "styles-popular/%s.svg" % slug(n)},
+                         demo="styles-popular/%s.html" % slug(n) if os.path.exists(os.path.join(PREVIEWS_DIR, "styles-popular", slug(n) + ".html")) else None) for n, d in data.POPULAR_STYLES],
+                   exclusive=True))  # one style per product
     g.append(group("selfhost", "Self-hosted building blocks", "hyperskill",
                    "Open-source services you can run yourself. Each one you select becomes a check with a clear 'done' and its licence caveat, so you choose with the facts in front of you. None is installed for you.", "track",
                    [item("selfhost", n, d, ph, "track", key=slug(n), sub=lab, text=t) for n, ph, lab, d, t in data.SELFHOST]))
@@ -281,7 +253,7 @@ def attach_media(groups):
 
 
 def build():
-    groups = sitewright_groups() + uiux_groups() + [impeccable_group(), pack_skill_group(), hyperfigure_group()] + curated_groups()
+    groups = sitewright_groups() + [impeccable_group(), pack_skill_group(), hyperfigure_group()] + curated_groups()
     seen = set()
     for g in groups:
         for it in g["items"]:

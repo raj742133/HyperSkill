@@ -34,7 +34,7 @@ def free_port():
 
 class CoverageTests(unittest.TestCase):
     def test_every_item_that_can_have_a_picture_has_one(self):
-        want = {"tells": 30, "concepts": 111, "fixes": 20, "addons": 19, "uu-landing": 34, "uu-styles": 88, "uu-fonts": 74, "sw-components": 58,
+        want = {"tells": 30, "concepts": 111, "fixes": 20, "addons": 19, "styles-popular": 10, "sw-components": 58,
                 "sw-figures": 22, "sw-headline": 8, "sw-buttons": 4, "sw-cards": 4, "sw-reveal": 5, "sw-extras": 4, "sw-presets": 7}
         groups = catalog()
         for gid, n in want.items():
@@ -84,7 +84,7 @@ class CoverageTests(unittest.TestCase):
                     for k, v in el.attrib.items():
                         self.assertFalse(k.lower().startswith("on"), path)
                         self.assertNotRegex(v, r"(?i)^\s*(https?:|javascript:|data:)", path)
-        self.assertGreater(n, 290)
+        self.assertGreater(n, 180)
 
     def test_the_previews_stay_small(self):
         total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(PREV) for f in fs)

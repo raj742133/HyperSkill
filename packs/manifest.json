@@ -3,7 +3,6 @@
   "packs": {
     "cloudflare-security-audit": {"repo": "cloudflare/security-audit-skill", "license": "MIT", "copy": [["skills/security-audit", "skills/security-audit"]]},
     "karpathy-skills": {"repo": "multica-ai/andrej-karpathy-skills", "license": "MIT (stated in the upstream README; the repository has no LICENSE file and names no copyright holder)", "copy": [["skills/karpathy-guidelines", "skills/karpathy-guidelines"]]},
-    "ui-ux-pro-max": {"repo": "nextlevelbuilder/ui-ux-pro-max-skill", "license": "MIT", "copy": [[".claude/skills/*", "skills/"]]},
     "superpowers": {"repo": "obra/superpowers", "license": "MIT", "copy": [["skills/*", "skills/"]]},
     "ponytail": {"repo": "DietrichGebert/ponytail", "license": "MIT", "copy": [["skills/ponytail*", "skills/"]]},
     "slopmonster": {"repo": "ItsssssJack/SlopMonster", "license": "MIT", "copy": [["SKILL.md", "skills/slopmonster/SKILL.md"], ["docs", "skills/slopmonster/docs"], ["examples", "skills/slopmonster/examples"], ["prompts", "skills/slopmonster/prompts"], ["references", "skills/slopmonster/references"], ["tools", "skills/slopmonster/tools"]]},

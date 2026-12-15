@@ -201,20 +201,20 @@ ADDONS = [
 ]
 
 
-# The ten styles people ask for by name: (name, key of the same style in the generated UI UX Pro Max list, what it is for).
+# The ten styles people ask for by name: (name, what it is for).
 # They sit in their own group so they are one click, and each comes with rules in skills/hs-product/references/style-recipes.md.
-# A pick here and a pick in the big list replace each other (one style per product).
+# One style per product: a pick here replaces any earlier pick.
 POPULAR_STYLES = [
-    ("Skeuomorphism", "skeuomorphism", "Interfaces that imitate real objects. For tools people picture as physical: audio, journals, calculators, games."),
-    ("Neumorphism", "neumorphism", "Soft shapes pressed out of one surface. Lowest contrast of the ten: only for a few large controls, with extra edges and focus rings."),
-    ("Glassmorphism", "glassmorphism", "Frosted translucent panels over a rich backdrop. Needs a worst-case contrast check and a solid fallback."),
-    ("Claymorphism", "claymorphism", "Soft, puffy, toy-like shapes. Friendly products; keep text on dark ink, not pastel."),
-    ("Brutalism", "brutalism", "Raw, hard-edged, thick borders, hard shadows. A loud honest voice; give it a focus ring that is not the border."),
-    ("Minimalism", "minimalism-swiss-style", "Few elements, space, strong type, one accent. For content-first products and long sessions."),
-    ("Maximalism", "gen-z-chaos-maximalism", "Dense, layered, loud on a strong grid. Brand-as-show products; body copy on a calm panel, every animation switchable."),
-    ("Liquid Glass", "liquid-glass", "Apple's translucent, light-bending material. For a floating controls layer only, one glass layer per view."),
-    ("Bento Grid", "bento-box-grid", "Tiles of different weight, each one idea. Only when the content really differs in weight; DOM order is the reading order."),
-    ("Spatial UI", "spatial-ui-visionos", "Depth, floating panels, large targets for gaze and gesture. Keep motion subtle and optional."),
+    ("Skeuomorphism", "Interfaces that imitate real objects. For tools people picture as physical: audio, journals, calculators, games."),
+    ("Neumorphism", "Soft shapes pressed out of one surface. Lowest contrast of the ten: only for a few large controls, with extra edges and focus rings."),
+    ("Glassmorphism", "Frosted translucent panels over a rich backdrop. Needs a worst-case contrast check and a solid fallback."),
+    ("Claymorphism", "Soft, puffy, toy-like shapes. Friendly products; keep text on dark ink, not pastel."),
+    ("Brutalism", "Raw, hard-edged, thick borders, hard shadows. A loud honest voice; give it a focus ring that is not the border."),
+    ("Minimalism", "Few elements, space, strong type, one accent. For content-first products and long sessions."),
+    ("Maximalism", "Dense, layered, loud on a strong grid. Brand-as-show products; body copy on a calm panel, every animation switchable."),
+    ("Liquid Glass", "Apple's translucent, light-bending material. For a floating controls layer only, one glass layer per view."),
+    ("Bento Grid", "Tiles of different weight, each one idea. Only when the content really differs in weight; DOM order is the reading order."),
+    ("Spatial UI", "Depth, floating panels, large targets for gaze and gesture. Keep motion subtle and optional."),
 ]
 
 # Services you can run yourself, as tracked checks: (name, phase, group label, what it is, what done looks like).

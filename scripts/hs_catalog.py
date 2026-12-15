@@ -119,15 +119,8 @@ def sitewright_config(st):
         it = items.get(i)
         if not it:
             continue
-        if it["group"] == "uu-palettes" and it.get("swatch"):  # the chosen palette drives Sitewright's two brand colours
-            cfg.setdefault("brand", {})["colors"] = {"primary": it["swatch"][0], "signal": it["swatch"][2]}
-            guidance.append("palette %s: primary %s, accent %s, background %s, text %s" % (it["name"], it["swatch"][0], it["swatch"][2], it["swatch"][3], it["swatch"][4]))
-        elif it["group"] == "uu-fonts" and it.get("fonts"):
-            cfg.setdefault("brand", {})["font"] = {"display": it["fonts"][0], "body": it["fonts"][1]}
-        elif it["group"] == "uu-styles":
+        if it["group"] == "styles-popular":
             guidance.append("visual style: %s (%s)" % (it["name"], it["desc"][:140]))
-        elif it["group"] == "uu-landing":
-            guidance.append("landing pattern: %s (%s)" % (it["name"], it["desc"][:160]))
     if guidance:
         cfg["_guidance"] = guidance  # not Sitewright keys: how to shape the pages, for Claude
     if comps:

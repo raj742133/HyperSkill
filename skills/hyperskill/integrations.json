@@ -405,26 +405,6 @@
       ],
       "pack": "design-pack"
     },
-    "ui-ux-pro-max": {
-      "name": "UI UX Pro Max",
-      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "kind": "skill+cli",
-      "license": "MIT",
-      "policy": "recommended",
-      "install": [
-        "npm install -g ui-ux-pro-max-cli && uipro init --ai claude"
-      ],
-      "detect": {
-        "skills": [
-          "ui-ux-pro-max"
-        ]
-      },
-      "provides": "Local searchable design data (styles, palettes, font pairings, reasoning rules, stack guidelines) and a design-system generator. Python stdlib scripts, no network per README.",
-      "risks": [
-        "global npm install of a third-party CLI",
-        "overlaps taste-skill: pick ONE design-direction voice per project and record it as a decision"
-      ]
-    },
     "superpowers": {
       "name": "Superpowers",
       "repo": "obra/superpowers",
@@ -1028,7 +1008,7 @@
         ]
       },
       "provides": "The design phase in one place: direction (Taste skill, Hallmark), critique and polish (Impeccable, hs-design-review), motion (Emil Kowalski's skills), icons (Better Icons), logo, brand board, measured contrast and phone-width checks. Its router skill hyperskill-design says which to use for each gate item.",
-      "vetted": "2026-12-15: split out of HyperSkill on the owner's request; the skills inside were already vetted where they were before (see each provider). UI UX Pro Max was left out on purpose and is proposed for removal.",
+      "vetted": "2026-12-15: split out of HyperSkill on the owner's request; the skills inside were already vetted where they were before (see each provider). UI UX Pro Max was removed from HyperSkill on 2026-12-15, also on the owner's request.",
       "risks": [
         "it carries third-party skills: each keeps its own licence and risks, listed under its own provider here"
       ]
@@ -1214,12 +1194,6 @@
         "better-icons"
       ],
       "fallback": "the project's existing icon library; one collection only"
-    },
-    "design-system-generation": {
-      "providers": [
-        "ui-ux-pro-max"
-      ],
-      "fallback": "hs-product/references/design-system.md"
     },
     "design-reference": {
       "providers": [

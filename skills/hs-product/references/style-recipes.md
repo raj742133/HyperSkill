@@ -1,6 +1,6 @@
 # Visual style recipes
 
-Ten named styles people ask for by name. Each one is a set of choices with a known way to go wrong, so a pick from the dashboard's "Popular visual styles" group comes with these rules. They are HyperSkill's own working notes (not copied from anywhere); the larger, generated catalogue of 88 styles is in the "UI UX Pro Max: visual styles" group.
+Ten named styles people ask for by name. Each one is a set of choices with a known way to go wrong, so a pick from the dashboard's "Popular visual styles" group comes with these rules. They are HyperSkill's own working notes (not copied from anywhere). For anything beyond these ten, the design pack (`taste-skill`, Hallmark) sets the direction.
 
 Read the style you were given, then the **checks** under it. Every style must still pass the same gates as any other design: contrast, focus, reduced motion, phone width, and the designer pass. A style is a look, not an exemption.
 

@@ -147,13 +147,12 @@ class CatalogTests(unittest.TestCase):
         g = self.groups["styles-popular"]
         names = [i["name"] for i in g["items"]]
         self.assertEqual(names, ["Skeuomorphism", "Neumorphism", "Glassmorphism", "Claymorphism", "Brutalism", "Minimalism", "Maximalism", "Liquid Glass", "Bento Grid", "Spatial UI"])
-        big = {i["id"] for i in self.groups["uu-styles"]["items"]}
         recipes = text("skills", "hs-product", "references", "style-recipes.md")
         for it in g["items"]:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "site", "live", "previews", it["media"]["src"])), it["name"])
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "site", "live", "previews", it["media"]["poster"])), it["name"])
             self.assertRegex(recipes, r"(?m)^## %s" % re.escape(it["name"].split(" (")[0] if it["name"] not in ("Brutalism",) else "Brutalism"))
-            self.assertEqual(it["exclusive"], "uu-styles")
+            self.assertEqual(it["exclusive"], "styles-popular")
         self.assertIn("style-recipes.md", g["blurb"])
 
     def test_each_style_has_a_self_contained_interactive_demo_with_a_clip(self):
@@ -191,14 +190,14 @@ class CatalogTests(unittest.TestCase):
             for needle in ("**Use when**", "**Recipe:**", "**Traps:**", "**Checks:**"):
                 self.assertIn(needle, sec, sec.splitlines()[0])
 
-    def test_a_popular_pick_and_a_pick_from_the_big_list_replace_each_other(self):
+    def test_picking_a_second_popular_style_replaces_the_first(self):
         with tempfile.TemporaryDirectory() as p:
             tracker(p, "init", "--name", "demo", "--no-karpathy")
-            tracker(p, "catalog", "select", "uu-styles/minimalism-swiss-style")
+            tracker(p, "catalog", "select", "styles-popular/minimalism")
             tracker(p, "catalog", "select", "styles-popular/glassmorphism")
             with open(os.path.join(p, ".hyperskill", "state.json"), encoding="utf-8") as f:
                 st = json.load(f)
-            chosen = [i for i in st["catalog"]["selected"] if i.startswith(("uu-styles/", "styles-popular/"))] if "catalog" in st else []
+            chosen = [i for i in st["catalog"]["selected"] if i.startswith("styles-popular/")] if "catalog" in st else []
             self.assertEqual(chosen, ["styles-popular/glassmorphism"])
 
     def test_the_self_hosted_blocks_state_their_licence_and_what_done_looks_like(self):

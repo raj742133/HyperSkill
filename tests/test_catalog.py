@@ -83,13 +83,7 @@ class CatalogDataTests(unittest.TestCase):
                 if g.get("exclusive"):
                     # True: the group is its own exclusive set; a string: it shares the set with the group of that name
                     self.assertEqual(it.get("exclusive"), g["exclusive"] if isinstance(g["exclusive"], str) else g["id"], it["id"])
-        self.assertGreater(len(ids), 700)
-
-    def test_palettes_carry_real_colours(self):
-        for it in self.groups()["uu-palettes"]["items"]:
-            self.assertEqual(len(it["swatch"]), 5)
-            for c in it["swatch"]:
-                self.assertRegex(c, r"^#[0-9A-Fa-f]{3,8}$", it["id"])
+        self.assertGreater(len(ids), 400)
 
     @unittest.skipUnless(shutil.which("node"), "needs node to list Sitewright's options")
     def test_the_committed_catalogue_matches_what_the_packs_offer(self):
@@ -214,7 +208,7 @@ class DashboardCatalogTests(unittest.TestCase):
     def test_the_catalogue_is_served_and_the_state_reports_the_picks(self):
         status, data = self.call("GET", "/live/catalog.json")
         self.assertEqual(status, 200)
-        self.assertGreater(sum(len(g["items"]) for g in json.loads(data)["groups"]), 700)
+        self.assertGreater(sum(len(g["items"]) for g in json.loads(data)["groups"]), 400)
         status, res = self.call("POST", "/live/api/catalog_apply", {"ids": ["concepts/timeouts", "sw-hero/aurora"], "tell_claude": True})
         self.assertTrue(json.loads(res)["ok"])
         state = json.loads(self.call("GET", "/live/state.json")[1])

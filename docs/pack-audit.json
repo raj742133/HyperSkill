@@ -119,18 +119,6 @@
    "obfuscation": 0
   }
  },
- "packs/ui-ux-pro-max": {
-  "files": 125,
-  "counts": {
-   "network": 2,
-   "run-programs": 25,
-   "dynamic-code": 0,
-   "download-and-run": 14,
-   "credentials": 6,
-   "writes-outside": 9,
-   "obfuscation": 2
-  }
- },
  "packs/watch": {
   "files": 9,
   "counts": {
@@ -204,7 +192,7 @@
   }
  },
  "skills/hs-launch": {
-  "files": 5,
+  "files": 2,
   "counts": {
    "network": 0,
    "run-programs": 0,

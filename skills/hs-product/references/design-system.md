@@ -1,6 +1,6 @@
 # Design system and designer pass (built-in fallback)
 
-Fallback for the design-direction, design-system-generation, animation and design-critique slots. A provider that fills a slot advises; the gate evidence is still required.
+Fallback for the design-direction, animation and design-critique slots. A provider that fills a slot advises; the gate evidence is still required.
 
 **One voice rule.** One source sets the look (a provider or this file, never both), one sets motion, and the critique only reports. A critique may flag weak hierarchy; it may not swap the palette. Conflicts go to the owner.
 

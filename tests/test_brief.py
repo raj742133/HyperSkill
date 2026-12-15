@@ -103,16 +103,13 @@ class BriefTests(Base):
 
 
 class DesignMappingTests(Base):
-    def test_the_users_design_picks_drive_sitewrights_brand_instead_of_its_defaults(self):
-        tracker(self.p, "catalog", "select", "sw-modules/landing", "sw-modules/mfa", "uu-palettes/micro-saas", "uu-fonts/classic-elegant", "uu-styles/minimalism-swiss-style",
-                "uu-landing/hero-features-cta")
+    def test_the_users_style_pick_reaches_sitewright_as_guidance(self):
+        tracker(self.p, "catalog", "select", "sw-modules/landing", "sw-modules/mfa", "styles-popular/minimalism")
         cfg = json.loads(tracker(self.p, "catalog", "sitewright").stdout)
-        self.assertEqual(cfg["brand"]["colors"], {"primary": "#6366F1", "signal": "#059669"})
-        self.assertEqual(cfg["brand"]["font"], {"display": "Playfair Display", "body": "Inter"})
+        self.assertNotIn("brand", cfg)  # colours and fonts come from the design pack's tokens, not from a catalogue pick
         self.assertEqual(cfg["modules"], ["landing", "mfa"])
         text = " ".join(cfg["_guidance"])
         self.assertIn("visual style: Minimalism", text)
-        self.assertIn("landing pattern: Hero + Features + CTA", text)
         brief = tracker(self.p, "catalog", "brief", "--phase", "plan").stdout
         self.assertIn("design picks win over Sitewright's default look", brief)
 

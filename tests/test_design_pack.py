@@ -34,11 +34,19 @@ class Layout(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "design-pack", "skills", name, "SKILL.md")), name)
             self.assertFalse(os.path.exists(os.path.join(ROOT, "skills", name)), name)
 
-    def test_ui_ux_pro_max_is_left_out_of_the_design_pack_and_named_for_removal(self):
-        self.assertTrue(os.path.isdir(os.path.join(ROOT, "packs", "ui-ux-pro-max")))
-        self.assertNotIn("ui-ux-pro-max", load("design-pack", "packs", "manifest.json")["packs"])
-        with open(os.path.join(ROOT, "design-pack", "README.md"), encoding="utf-8") as f:
-            self.assertIn("proposed for removal", f.read())
+    def test_ui_ux_pro_max_is_gone_from_hyperskill_and_the_design_pack(self):
+        for where in (("packs",), ("design-pack", "packs")):
+            self.assertFalse(os.path.exists(os.path.join(ROOT, *where, "ui-ux-pro-max")), where)
+            self.assertNotIn("ui-ux-pro-max", load(*where, "manifest.json")["packs"])
+        integ = load("skills", "hyperskill", "integrations.json")
+        self.assertNotIn("ui-ux-pro-max", integ["providers"])
+        self.assertNotIn("design-system-generation", integ["slots"])
+        for slot in integ["slots"].values():
+            self.assertNotIn("ui-ux-pro-max", slot["providers"])
+        for ph in load("skills", "hyperskill", "gates.json")["phases"]:
+            self.assertNotIn("design-system-generation", ph.get("slots", []), ph["id"])
+        groups = [g["id"] for g in load("skills", "hyperskill", "catalog.json")["groups"]]
+        self.assertFalse([g for g in groups if g.startswith("uu-")], groups)
 
     def test_the_pack_is_its_own_plugin_in_the_same_marketplace(self):
         self.assertEqual(load("design-pack", ".claude-plugin", "plugin.json")["name"], "hyperskill-design")

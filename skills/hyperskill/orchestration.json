@@ -91,12 +91,6 @@
         "why": "named references make the direction concrete and checkable"
       },
       {
-        "slot": "design-system-generation",
-        "need": "situational",
-        "when": "only when there is no brand yet and a generated starting palette and type pairing helps",
-        "why": "a starting point for tokens; the owner still approves the direction"
-      },
-      {
         "slot": "icons",
         "need": "situational",
         "when": "when the mockups need icons",
@@ -165,12 +159,6 @@
         "need": "core",
         "when": "before any pixels, once per project (one design voice only)",
         "why": "sets the look and dials so the UI is a decision, not a default"
-      },
-      {
-        "slot": "design-system-generation",
-        "need": "situational",
-        "when": "instead of design-direction when you want generated tokens and font pairing (not both)",
-        "why": "tokens, palette and type from local data feed the design system"
       },
       {
         "slot": "design-reference",

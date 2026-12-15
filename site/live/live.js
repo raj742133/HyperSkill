@@ -302,7 +302,7 @@
   }
 
   /* ---------- the catalogue: pick what to use ---------- */
-  const CLUSTERS = [["Checks and scope", ["tells", "concepts", "fixes", "addons", "selfhost"]], ["Look and feel", ["styles-popular"]], ["Sitewright", ["sw-"]], ["Design systems (UI UX Pro Max)", ["uu-"]], ["Skills and figures", ["impeccable", "skills", "figures"]]];
+  const CLUSTERS = [["Checks and scope", ["tells", "concepts", "fixes", "addons", "selfhost"]], ["Look and feel", ["styles-popular"]], ["Sitewright", ["sw-"]], ["Skills and figures", ["impeccable", "skills", "figures"]]];
   const clusterOf = (id) => CLUSTERS.findIndex(([, ids]) => ids.some((p) => id === p || (p.endsWith("-") && id.startsWith(p))));
 
   async function loadCatalog() {
@@ -404,7 +404,7 @@
       for (const x of gs) {
         const b = el("button"); b.type = "button"; if (x.id === g.id) b.setAttribute("aria-current", "true");
         const n = x.items.filter((i) => pick.has(i.id)).length;
-        b.append(el("span", "", x.title.replace(/^(Sitewright|UI UX Pro Max|Impeccable|Hyperfigure): /, "")), el("span", "n" + (n ? " on" : ""), n ? `${n}/${x.items.length}` : String(x.items.length)));
+        b.append(el("span", "", x.title.replace(/^(Sitewright|Impeccable|Hyperfigure): /, "")), el("span", "n" + (n ? " on" : ""), n ? `${n}/${x.items.length}` : String(x.items.length)));
         b.addEventListener("click", () => { activeGroup = x.id; kitLimit = 80; $("kit-search").value = ""; kitSig = ""; drawKit(); });
         nav.append(b);
       }

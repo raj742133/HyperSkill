@@ -28,7 +28,7 @@ Install: `/plugin install hyperskill-design@hyperskill` (same marketplace as Hyp
 - **Sitewright** (`packs/sitewright`): generates a working site and backend, so it is a build and scaffold tool, chosen in plan.
 - **SlopMonster, Humanizer**: copy review, not visual design.
 - **HyperFrames, watch, hs-watch**: video, handled by the separate video work for launch.
-- **UI UX Pro Max** (`packs/ui-ux-pro-max`): left out of this pack on purpose and **proposed for removal**. It still answers `design-system-generation` and feeds the dashboard's style and font catalogue (`scripts/build_catalog.py`, `build_previews.py`, `fetch_font_css.py`), so removing it needs those replaced first.
+UI UX Pro Max is no longer bundled anywhere: it was removed from HyperSkill along with its slot and its dashboard catalogue. The ten popular visual styles in the dashboard keep their own preview cards in `site/live/previews/styles-popular/`.
 
 ## Licences
 
