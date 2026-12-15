@@ -27,28 +27,34 @@ def tree_bytes(path):
 
 
 BUNDLED = {"hallmark": "hallmark", "humanizer": "humanizer", "diagram-design": "diagram-design"}
+IN_DESIGN_PACK = ("hallmark",)  # moved into design-pack/packs with the other design skills
+
+
+def pack_root(pid):
+    return ("design-pack", "packs") if pid in IN_DESIGN_PACK else ("packs",)
 REGISTERED_ONLY = ("last30days", "scrapling", "rea")
 
 
 class PackTests(unittest.TestCase):
     def test_each_new_pack_is_bundled_with_its_licence_notice_and_the_skill_it_promises(self):
-        manifest = load("packs", "manifest.json")["packs"]
         for pid, skill in BUNDLED.items():
+            root = pack_root(pid)
+            manifest = load(*root, "manifest.json")["packs"]
             self.assertIn(pid, manifest)
             self.assertEqual(manifest[pid]["license"], "MIT")
-            base = os.path.join(ROOT, "packs", pid)
-            self.assertIn("MIT License", text("packs", pid, "LICENSE"))
-            notice = text("packs", pid, "NOTICE.md")
+            base = os.path.join(ROOT, *root, pid)
+            self.assertIn("MIT License", text(*root, pid, "LICENSE"))
+            notice = text(*root, pid, "NOTICE.md")
             self.assertIn("Bundled unmodified from https://github.com/%s" % manifest[pid]["repo"], notice)
             self.assertRegex(notice, r"commit `[0-9a-f]{40}`")
-            body = text("packs", pid, "skills", skill, "SKILL.md")
+            body = text(*root, pid, "skills", skill, "SKILL.md")
             self.assertRegex(body, r"(?m)^name: %s$" % skill)
             self.assertTrue(os.path.isdir(base))
 
     def test_the_packs_stay_small_enough_not_to_bloat_the_install(self):
         limits = {"hallmark": 8_000_000, "humanizer": 100_000, "diagram-design": 2_500_000}
         for pid, limit in limits.items():
-            self.assertLess(tree_bytes(os.path.join(ROOT, "packs", pid)), limit, pid)
+            self.assertLess(tree_bytes(os.path.join(ROOT, *pack_root(pid), pid)), limit, pid)
 
     def test_the_big_examples_were_left_out_and_the_notice_says_exactly_what_was_copied(self):
         notice = text("packs", "diagram-design", "NOTICE.md")
@@ -141,13 +147,12 @@ class CatalogTests(unittest.TestCase):
         g = self.groups["styles-popular"]
         names = [i["name"] for i in g["items"]]
         self.assertEqual(names, ["Skeuomorphism", "Neumorphism", "Glassmorphism", "Claymorphism", "Brutalism", "Minimalism", "Maximalism", "Liquid Glass", "Bento Grid", "Spatial UI"])
-        big = {i["id"] for i in self.groups["uu-styles"]["items"]}
         recipes = text("skills", "hs-product", "references", "style-recipes.md")
         for it in g["items"]:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "site", "live", "previews", it["media"]["src"])), it["name"])
             self.assertTrue(os.path.isfile(os.path.join(ROOT, "site", "live", "previews", it["media"]["poster"])), it["name"])
             self.assertRegex(recipes, r"(?m)^## %s" % re.escape(it["name"].split(" (")[0] if it["name"] not in ("Brutalism",) else "Brutalism"))
-            self.assertEqual(it["exclusive"], "uu-styles")
+            self.assertEqual(it["exclusive"], "styles-popular")
         self.assertIn("style-recipes.md", g["blurb"])
 
     def test_each_style_has_a_self_contained_interactive_demo_with_a_clip(self):
@@ -185,14 +190,14 @@ class CatalogTests(unittest.TestCase):
             for needle in ("**Use when**", "**Recipe:**", "**Traps:**", "**Checks:**"):
                 self.assertIn(needle, sec, sec.splitlines()[0])
 
-    def test_a_popular_pick_and_a_pick_from_the_big_list_replace_each_other(self):
+    def test_picking_a_second_popular_style_replaces_the_first(self):
         with tempfile.TemporaryDirectory() as p:
             tracker(p, "init", "--name", "demo", "--no-karpathy")
-            tracker(p, "catalog", "select", "uu-styles/minimalism-swiss-style")
+            tracker(p, "catalog", "select", "styles-popular/minimalism")
             tracker(p, "catalog", "select", "styles-popular/glassmorphism")
             with open(os.path.join(p, ".hyperskill", "state.json"), encoding="utf-8") as f:
                 st = json.load(f)
-            chosen = [i for i in st["catalog"]["selected"] if i.startswith(("uu-styles/", "styles-popular/"))] if "catalog" in st else []
+            chosen = [i for i in st["catalog"]["selected"] if i.startswith("styles-popular/")] if "catalog" in st else []
             self.assertEqual(chosen, ["styles-popular/glassmorphism"])
 
     def test_the_self_hosted_blocks_state_their_licence_and_what_done_looks_like(self):

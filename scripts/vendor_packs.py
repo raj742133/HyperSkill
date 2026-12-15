@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild packs/ from the upstream repositories listed in packs/manifest.json.
+"""Rebuild packs/ and design-pack/packs/ from the upstream repositories listed in each folder's manifest.json.
 
   vendor_packs.py --clones DIR [--only ID[,ID]]
 
@@ -18,6 +18,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PACKS = os.path.normpath(os.path.join(HERE, "..", "packs"))
+DESIGN_PACKS = os.path.normpath(os.path.join(HERE, "..", "design-pack", "packs"))
+PACK_ROOTS = (PACKS, DESIGN_PACKS)  # core packs, then the design pack's own vendored skills
 SKIP = (".git", "node_modules", "__pycache__", ".DS_Store")
 
 
@@ -40,11 +42,11 @@ def copy_tree(src, dst):
     return n
 
 
-def build(pid, spec, clones):
+def build(pid, spec, clones, root=PACKS):
     repo_dir = os.path.join(clones, spec["repo"].split("/")[1])
     if not os.path.isdir(repo_dir):
         sys.exit("missing checkout %s" % repo_dir)
-    out = os.path.join(PACKS, pid)
+    out = os.path.join(root, pid)
     shutil.rmtree(out, ignore_errors=True)
     files = 0
     for src_pat, dst in spec["copy"]:
@@ -73,12 +75,13 @@ def main():
     ap.add_argument("--clones", required=True)
     ap.add_argument("--only")
     a = ap.parse_args()
-    with open(os.path.join(PACKS, "manifest.json"), encoding="utf-8") as f:
-        packs = json.load(f)["packs"]
-    for pid, spec in packs.items():
-        if a.only and pid not in a.only.split(","):
-            continue
-        print("%-26s %5d files" % (pid, build(pid, spec, a.clones)))
+    for root in PACK_ROOTS:
+        with open(os.path.join(root, "manifest.json"), encoding="utf-8") as f:
+            packs = json.load(f)["packs"]
+        for pid, spec in packs.items():
+            if a.only and pid not in a.only.split(","):
+                continue
+            print("%-26s %5d files" % (pid, build(pid, spec, a.clones, root)))
 
 
 if __name__ == "__main__":

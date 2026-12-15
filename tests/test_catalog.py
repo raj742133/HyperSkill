@@ -59,13 +59,9 @@ class CatalogDataTests(unittest.TestCase):
         for want in ("rate limiting", "idempotency", "saga pattern", "postmortems", "sql injection", "database migrations"):
             self.assertIn(want, concepts)
 
-    def test_sitewright_is_listed_in_full(self):
-        g = self.groups()
-        self.assertGreaterEqual(len(g["sw-components"]["items"]), 58)
-        self.assertEqual(len(g["sw-figures"]["items"]), 22)
-        self.assertGreaterEqual(len(g["sw-hero"]["items"]), 10)
-        self.assertEqual(len(g["sw-modules"]["items"]), 7)
-        self.assertEqual({i["name"] for i in g["sw-extras"]["items"]}, {"cursor-glow", "scroll-progress", "click-spark", "count-up"})
+    def test_sitewright_is_not_in_the_catalogue(self):
+        for g in catalog()["groups"]:
+            self.assertFalse(g["id"].startswith("sw-"), g["id"])
 
     def test_every_item_is_well_formed(self):
         ids, valid = set(), set(phases())
@@ -83,15 +79,8 @@ class CatalogDataTests(unittest.TestCase):
                 if g.get("exclusive"):
                     # True: the group is its own exclusive set; a string: it shares the set with the group of that name
                     self.assertEqual(it.get("exclusive"), g["exclusive"] if isinstance(g["exclusive"], str) else g["id"], it["id"])
-        self.assertGreater(len(ids), 700)
+        self.assertGreater(len(ids), 250)
 
-    def test_palettes_carry_real_colours(self):
-        for it in self.groups()["uu-palettes"]["items"]:
-            self.assertEqual(len(it["swatch"]), 5)
-            for c in it["swatch"]:
-                self.assertRegex(c, r"^#[0-9A-Fa-f]{3,8}$", it["id"])
-
-    @unittest.skipUnless(shutil.which("node"), "needs node to list Sitewright's options")
     def test_the_committed_catalogue_matches_what_the_packs_offer(self):
         r = subprocess.run([sys.executable, os.path.join(SCRIPTS, "build_catalog.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
@@ -111,17 +100,17 @@ class SelectionTests(unittest.TestCase):
             return json.load(f)
 
     def test_picking_tracks_only_the_items_that_need_doing(self):
-        tracker(self.p, "catalog", "select", "concepts/rate-limiting", "sw-hero/aurora", "tells/harsh-gradients")
+        tracker(self.p, "catalog", "select", "concepts/rate-limiting", "styles-popular/minimalism", "tells/harsh-gradients")
         st = self.state()
-        self.assertEqual(sorted(st["catalog"]["selected"]), ["concepts/rate-limiting", "sw-hero/aurora", "tells/harsh-gradients"])
-        self.assertEqual(sorted(st["extras"]), ["concepts/rate-limiting", "tells/harsh-gradients"], "a Sitewright effect is built, not tracked")
+        self.assertEqual(sorted(st["catalog"]["selected"]), ["concepts/rate-limiting", "styles-popular/minimalism", "tells/harsh-gradients"])
+        self.assertEqual(sorted(st["extras"]), ["concepts/rate-limiting", "tells/harsh-gradients"], "a visual style is built, not tracked")
         self.assertEqual(st["extras"]["concepts/rate-limiting"]["phase"], "harden")
 
     def test_an_alternative_replaces_the_one_picked_before_but_set_is_strict(self):
-        tracker(self.p, "catalog", "select", "sw-hero/aurora")
-        tracker(self.p, "catalog", "select", "sw-hero/mesh")
-        self.assertEqual(self.state()["catalog"]["selected"], ["sw-hero/mesh"])
-        r = tracker(self.p, "catalog", "set", "sw-hero/aurora", "sw-hero/mesh", check=False)
+        tracker(self.p, "catalog", "select", "styles-popular/minimalism")
+        tracker(self.p, "catalog", "select", "styles-popular/glassmorphism")
+        self.assertEqual(self.state()["catalog"]["selected"], ["styles-popular/glassmorphism"])
+        r = tracker(self.p, "catalog", "set", "styles-popular/minimalism", "styles-popular/glassmorphism", check=False)
         self.assertIn("pick one only", r.stderr)
         self.assertEqual(tracker(self.p, "catalog", "select", "nope/x", check=False).returncode, 1)
 
@@ -158,22 +147,15 @@ class SelectionTests(unittest.TestCase):
         tracker(self.p, "extras", "waive", "concepts/dns", "--reason", "DNS is managed by the host for this project")
         self.assertIn("advanced", tracker(self.p, "advance").stdout)
 
-    def test_the_brief_and_the_sitewright_config_add_up_the_picks(self):
-        tracker(self.p, "catalog", "select", "sw-modules/landing", "sw-hero/aurora", "sw-components/hold-to-confirm", "sw-components/ring-chart",
-                "sw-extras/scroll-progress", "sw-theme/classic", "sw-figures/padlock", "sw-figures/vault")
-        cfg = json.loads(tracker(self.p, "catalog", "sitewright").stdout)
-        self.assertEqual(cfg["modules"], ["landing"])
-        self.assertEqual(cfg["effects"]["heroBackground"], "aurora")
-        self.assertEqual(sorted(cfg["effects"]["components"]), ["hold-to-confirm", "ring-chart"])
-        self.assertEqual(cfg["effects"]["extras"], ["scroll-progress"])
-        self.assertEqual(cfg["design"], {"theme": "classic"})
-        self.assertEqual(cfg["effects"]["figures"], {"signin": "padlock", "mfa": "vault"})
-        brief = tracker(self.p, "catalog", "brief", "--phase", "plan").stdout
-        self.assertIn("hold-to-confirm", brief)
-        self.assertIn("Sitewright config", brief)
+    def test_the_brief_adds_up_the_picks(self):
+        tracker(self.p, "catalog", "select", "styles-popular/minimalism", "impeccable/shape")
+        brief = tracker(self.p, "catalog", "brief", "--phase", "product").stdout
+        self.assertIn("Minimalism", brief)
+        self.assertIn("shape", brief)
+        self.assertNotIn("Sitewright", brief)
 
     def test_the_session_hook_hands_claude_the_picks(self):
-        tracker(self.p, "catalog", "select", "sw-hero/aurora", "concepts/webhooks")
+        tracker(self.p, "catalog", "select", "styles-popular/minimalism", "concepts/webhooks")
         st = self.state()
         st["current"] = "plan"
         st["extras"]["concepts/webhooks"]["phase"] = "plan"
@@ -182,7 +164,7 @@ class SelectionTests(unittest.TestCase):
                            env=dict(os.environ, HYPERSKILL_NO_LIVE="1", HOME=EMPTY_HOME))
         ctx = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
         self.assertIn("HyperSkill selections", ctx)
-        self.assertIn("aurora", ctx)
+        self.assertIn("Minimalism", ctx)
         self.assertIn("concepts/webhooks", ctx)
 
 
@@ -214,11 +196,11 @@ class DashboardCatalogTests(unittest.TestCase):
     def test_the_catalogue_is_served_and_the_state_reports_the_picks(self):
         status, data = self.call("GET", "/live/catalog.json")
         self.assertEqual(status, 200)
-        self.assertGreater(sum(len(g["items"]) for g in json.loads(data)["groups"]), 700)
-        status, res = self.call("POST", "/live/api/catalog_apply", {"ids": ["concepts/timeouts", "sw-hero/aurora"], "tell_claude": True})
+        self.assertGreater(sum(len(g["items"]) for g in json.loads(data)["groups"]), 250)
+        status, res = self.call("POST", "/live/api/catalog_apply", {"ids": ["concepts/timeouts", "styles-popular/minimalism"], "tell_claude": True})
         self.assertTrue(json.loads(res)["ok"])
         state = json.loads(self.call("GET", "/live/state.json")[1])
-        self.assertEqual(sorted(state["catalog"]["selected"]), ["concepts/timeouts", "sw-hero/aurora"])
+        self.assertEqual(sorted(state["catalog"]["selected"]), ["concepts/timeouts", "styles-popular/minimalism"])
         self.assertEqual([e["id"] for e in state["extras"]], ["concepts/timeouts"])
         with open(os.path.join(self.p, ".hyperskill", "inbox.jsonl"), encoding="utf-8") as f:
             self.assertIn("catalog brief", f.read())
@@ -226,7 +208,7 @@ class DashboardCatalogTests(unittest.TestCase):
     def test_bad_ids_and_alternatives_are_refused_and_checks_close_with_the_trackers_rules(self):
         self.assertEqual(self.call("POST", "/live/api/catalog_apply", {"ids": ["../x"]})[0], 400)
         self.assertEqual(self.call("POST", "/live/api/catalog_apply", {"ids": "nope"})[0], 400)
-        res = json.loads(self.call("POST", "/live/api/catalog_apply", {"ids": ["sw-hero/aurora", "sw-hero/mesh"]})[1])
+        res = json.loads(self.call("POST", "/live/api/catalog_apply", {"ids": ["styles-popular/minimalism", "styles-popular/glassmorphism"]})[1])
         self.assertFalse(res["ok"])
         self.call("POST", "/live/api/catalog_apply", {"ids": ["concepts/timeouts"]})
         self.assertEqual(self.call("POST", "/live/api/extra_done", {"id": "concepts/unknown", "evidence": "x"})[0], 400)

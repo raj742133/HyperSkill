@@ -164,7 +164,8 @@ class EvidenceTests(Base):
 
 
 class ConfirmTests(Base):
-    ITEMS = (("research", "go-no-go"), ("plan", "system-design-read"), ("plan", "architecture-explained"))
+    ITEMS = (("research", "go-no-go"), ("plan", "system-design-read"), ("plan", "architecture-explained"),
+             ("design", "design-approved"))
 
     def test_the_things_only_a_person_can_know_are_marked(self):
         with open(os.path.join(ROOT, "skills", "hyperskill", "gates.json"), encoding="utf-8") as f:

@@ -79,6 +79,7 @@ class GateTests(unittest.TestCase):
     def test_skip_phase_moves_on_and_advance_jumps_over(self):
         self.assertEqual(run(self.p, "skip", "research", "--reason", "idea already validated").returncode, 0)
         self.assertEqual(self.state()["current"], "plan")
+        run(self.p, "skip", "design", "--reason", "designed already")
         run(self.p, "skip", "foundation", "--reason", "static site")
         ids = ",".join(i["id"] for i in gates()[1]["gate"])
         confirm_items(self.p, "plan")
@@ -188,8 +189,8 @@ class DogfoodFixTests(unittest.TestCase):
         self.assertIn("per-user cache key includes user_id", out)
         self.assertNotIn("organization_id", run(self.p, "gate", "foundation").stdout.split("tenant-scoping")[1].split("\n")[0])
         # the n/a item does not block the gate
-        ids = [i["id"] for i in gates()[5]["gate"] if i["id"] != "cache-two-org-test"]
-        self.assertEqual(gates()[5]["id"], "harden")
+        harden = next(p for p in gates() if p["id"] == "harden")
+        ids = [i["id"] for i in harden["gate"] if i["id"] != "cache-two-org-test"]
         r = run(self.p, "gate", "harden", "--pass", ",".join(ids), "--evidence", "docs/security/audit.md: 10 findings fixed")
         self.assertEqual(r.returncode, 0, r.stderr)
         status = run(self.p, "status").stdout
@@ -380,11 +381,11 @@ class NewProviderTests(IntegrationBase):
         self.assertEqual(self.resolve("implementation-discipline")["use"], "superpowers")
 
     def test_project_level_agents_dir_is_detected(self):
-        d = os.path.join(self.proj, ".agents", "skills", "ui-ux-pro-max")
+        d = os.path.join(self.proj, ".agents", "skills", "design-taste-frontend")
         os.makedirs(d)
         with open(os.path.join(d, "SKILL.md"), "w", encoding="utf-8") as f:
-            f.write("---\nname: ui-ux-pro-max\ndescription: x\n---\n")
-        self.assertEqual(self.resolve("design-system-generation")["use"], "ui-ux-pro-max")
+            f.write("---\nname: design-taste-frontend\ndescription: x\n---\n")
+        self.assertEqual(self.resolve("design-direction")["use"], "taste-skill")
 
     def test_hosted_and_remote_fetching_providers_are_opt_in(self):
         out = {r["id"]: r for r in json.loads(self.irun("integrations", "list", "--json").stdout)}

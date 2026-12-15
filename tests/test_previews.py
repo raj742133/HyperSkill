@@ -34,20 +34,16 @@ def free_port():
 
 class CoverageTests(unittest.TestCase):
     def test_every_item_that_can_have_a_picture_has_one(self):
-        want = {"tells": 30, "concepts": 111, "fixes": 20, "addons": 19, "uu-landing": 34, "uu-styles": 88, "uu-fonts": 74, "sw-components": 58,
-                "sw-figures": 22, "sw-headline": 8, "sw-buttons": 4, "sw-cards": 4, "sw-reveal": 5, "sw-extras": 4, "sw-presets": 7}
+        want = {"tells": 30, "concepts": 111, "fixes": 20, "addons": 19, "styles-popular": 10}
         groups = catalog()
         for gid, n in want.items():
             have = sum(1 for i in groups[gid]["items"] if i.get("media"))
             self.assertEqual(have, n, "%s: %d of %d items have a picture" % (gid, have, len(groups[gid]["items"])))
-        self.assertGreaterEqual(sum(1 for i in groups["sw-hero"]["items"] if i.get("media")), 10)
-        self.assertGreaterEqual(sum(1 for i in groups["sw-login"]["items"] if i.get("media")), 9, "sign-in backgrounds reuse the hero clips")
-        self.assertGreaterEqual(sum(1 for i in groups["sw-modules"]["items"] if i.get("media")), 5)
         self.assertGreaterEqual(sum(1 for i in groups["figures"]["items"] if i.get("media")), 7)
 
     def test_the_effects_that_move_are_real_clips_not_stills(self):
         groups = catalog()
-        for gid in ("sw-hero", "sw-headline", "sw-buttons", "sw-cards", "sw-reveal", "sw-extras", "sw-components", "sw-figures"):
+        for gid in ("styles-popular",):
             for it in groups[gid]["items"]:
                 if it.get("media"):
                     self.assertEqual(it["media"]["kind"], "video", it["id"])
@@ -84,7 +80,7 @@ class CoverageTests(unittest.TestCase):
                     for k, v in el.attrib.items():
                         self.assertFalse(k.lower().startswith("on"), path)
                         self.assertNotRegex(v, r"(?i)^\s*(https?:|javascript:|data:)", path)
-        self.assertGreater(n, 290)
+        self.assertGreater(n, 180)
 
     def test_the_previews_stay_small(self):
         total = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(PREV) for f in fs)

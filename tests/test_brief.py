@@ -102,69 +102,11 @@ class BriefTests(Base):
         self.assertEqual(self.state()["requirements"]["r1"]["state"], "covered")
 
 
-class DesignMappingTests(Base):
-    def test_the_users_design_picks_drive_sitewrights_brand_instead_of_its_defaults(self):
-        tracker(self.p, "catalog", "select", "sw-modules/landing", "sw-modules/mfa", "uu-palettes/micro-saas", "uu-fonts/classic-elegant", "uu-styles/minimalism-swiss-style",
-                "uu-landing/hero-features-cta")
-        cfg = json.loads(tracker(self.p, "catalog", "sitewright").stdout)
-        self.assertEqual(cfg["brand"]["colors"], {"primary": "#6366F1", "signal": "#059669"})
-        self.assertEqual(cfg["brand"]["font"], {"display": "Playfair Display", "body": "Inter"})
-        self.assertEqual(cfg["modules"], ["landing", "mfa"])
-        text = " ".join(cfg["_guidance"])
-        self.assertIn("visual style: Minimalism", text)
-        self.assertIn("landing pattern: Hero + Features + CTA", text)
-        brief = tracker(self.p, "catalog", "brief", "--phase", "plan").stdout
-        self.assertIn("design picks win over Sitewright's default look", brief)
-
-    def test_nothing_is_invented_when_no_design_was_picked(self):
-        tracker(self.p, "catalog", "select", "sw-modules/landing")
-        cfg = json.loads(tracker(self.p, "catalog", "sitewright").stdout)
-        self.assertNotIn("brand", cfg)
-        self.assertNotIn("_guidance", cfg)
-
-    def test_picking_both_kinds_of_sign_in_asks_instead_of_guessing(self):
-        tracker(self.p, "catalog", "select", "sw-modules/signin", "sw-modules/mfa")
-        cfg = json.loads(tracker(self.p, "catalog", "sitewright").stdout)
-        self.assertIn("alternatives", " ".join(cfg["_guidance"]))
-
-
-class PlacementTests(Base):
-    def test_a_picked_component_must_be_placed_and_really_used_before_the_phase_ends(self):
-        tracker(self.p, "catalog", "select", "sw-components/ring-chart")
-        ex = self.state()["extras"]["sw-components/ring-chart"]
-        self.assertEqual((ex["phase"], ex["state"]), ("product", "open"))
-        self.assertNotEqual(tracker(self.p, "place", "add", "sw-hero/aurora", "--where", "home", check=False).returncode, 0, "only components and figures are placeable")
-        self.assertNotEqual(tracker(self.p, "place", "add", "sw-components/pie-chart", "--where", "home", check=False).returncode, 0, "not picked")
-        tracker(self.p, "place", "add", "sw-components/ring-chart", "--where", "dashboard / usage card", "--why", "shows quota by category")
-        out = tracker(self.p, "place", "check", "--close").stdout
-        self.assertIn("used=NOT FOUND", out)
-        self.assertEqual(self.state()["extras"]["sw-components/ring-chart"]["state"], "open")
-        src = os.path.join(self.p, "src", "app", "dashboard")
-        os.makedirs(src)
-        with open(os.path.join(src, "page.tsx"), "w", encoding="utf-8") as f:
-            f.write("import { RingChart } from '@/components/fx/ui';\nexport default function P() { return <RingChart />; }\n")
-        out = tracker(self.p, "place", "check", "--close").stdout
-        self.assertIn("src/app/dashboard/page.tsx", out)
-        self.assertEqual(self.state()["extras"]["sw-components/ring-chart"]["state"], "done")
-
-    def test_sitewrights_own_library_and_gallery_do_not_count_as_use(self):
-        tracker(self.p, "catalog", "select", "sw-components/ring-chart")
-        tracker(self.p, "place", "add", "sw-components/ring-chart", "--where", "dashboard")
-        for rel in ("src/components/fx/ui/RingChart.tsx", "src/app/effects/page.tsx"):
-            path = os.path.join(self.p, rel)
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as f:
-                f.write("export function RingChart() {}\n<RingChart />")
-        self.assertIn("used=NOT FOUND", tracker(self.p, "place", "check").stdout)
-
-    def test_a_figure_counts_when_it_is_used_by_name(self):
-        tracker(self.p, "catalog", "select", "sw-figures/padlock")
-        tracker(self.p, "place", "add", "sw-figures/padlock", "--where", "sign-in card")
-        path = os.path.join(self.p, "src", "app", "login", "page.tsx")
-        os.makedirs(os.path.dirname(path))
-        with open(path, "w", encoding="utf-8") as f:
-            f.write('<Figure name="padlock" />')
-        self.assertIn("src/app/login/page.tsx", tracker(self.p, "place", "check").stdout)
+class SitewrightRemovedTests(Base):
+    def test_sitewright_and_its_place_command_are_gone(self):
+        self.assertNotEqual(tracker(self.p, "catalog", "sitewright", check=False).returncode, 0)
+        self.assertNotEqual(tracker(self.p, "place", "check", check=False).returncode, 0)
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "packs", "sitewright")))
 
 
 class DashboardBriefTests(Base):
@@ -208,16 +150,16 @@ class DashboardBriefTests(Base):
         got = {f["id"]: f for f in state["brief"]["findings"]}
         self.assertEqual((got["f1"]["state"], got["f1"]["answer"], got["f2"]["state"]), ("answered", "personal accounts", "rejected"))
 
-    def test_placements_are_reported_for_picked_pieces(self):
-        tracker(self.p, "catalog", "select", "sw-components/ring-chart")
-        tracker(self.p, "place", "add", "sw-components/ring-chart", "--where", "dashboard")
+    def test_the_state_has_no_placements(self):
         _, state = self.call("GET", "/live/state.json")
-        self.assertEqual([(p["id"], p["placed"], p["used_in"]) for p in state["placements"]], [("sw-components/ring-chart", True, None)])
+        self.assertNotIn("placements", state)
+        with open(os.path.join(ROOT, "site", "live", "index.html"), encoding="utf-8") as f:
+            self.assertNotIn('id="pl-list"', f.read())
 
     def test_the_page_has_the_idea_box_and_still_never_uses_innerhtml(self):
         with open(os.path.join(ROOT, "site", "live", "index.html"), encoding="utf-8") as f:
             html = f.read()
-        for marker in ('id="idea-text"', 'id="idea-list"', 'id="pl-list"'):
+        for marker in ('id="idea-text"', 'id="idea-list"'):
             self.assertIn(marker, html)
         with open(os.path.join(ROOT, "site", "live", "live.js"), encoding="utf-8") as f:
             self.assertNotIn("innerHTML", f.read())

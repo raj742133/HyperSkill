@@ -7,10 +7,11 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-A11Y = os.path.join(ROOT, "skills", "hs-a11y-review", "scripts")
+DESIGN = os.path.join(ROOT, "design-pack", "skills")  # these skills moved into the design pack
+A11Y = os.path.join(DESIGN, "hs-a11y-review", "scripts")
 CONTRAST = os.path.join(A11Y, "contrast.py")
 PAGE_CONTRAST = os.path.join(A11Y, "page_contrast.py")
-PAGE_CHECK = os.path.join(ROOT, "skills", "hs-responsive", "scripts", "page_check.py")
+PAGE_CHECK = os.path.join(DESIGN, "hs-responsive", "scripts", "page_check.py")
 sys.path.insert(0, A11Y)
 import contrast as C  # noqa: E402
 
@@ -154,7 +155,7 @@ class PageChecks(Tmp):
 class Wiring(Tmp):
     def test_the_skills_are_bundled_and_answer_their_slots(self):
         for name in ("hs-a11y-review", "hs-responsive", "hs-design-review"):
-            with open(os.path.join(ROOT, "skills", name, "SKILL.md"), encoding="utf-8") as f:
+            with open(os.path.join(DESIGN, name, "SKILL.md"), encoding="utf-8") as f:
                 self.assertTrue(f.read().startswith("---\nname: %s\n" % name))
         with open(os.path.join(ROOT, "skills", "hyperskill", "integrations.json"), encoding="utf-8") as f:
             reg = json.load(f)
@@ -169,7 +170,7 @@ if __name__ == "__main__":
 
 
 class BrandBoardTests(Tmp):
-    BOARD = os.path.join(ROOT, "skills", "hs-brand-board", "scripts", "board.py")
+    BOARD = os.path.join(DESIGN, "hs-brand-board", "scripts", "board.py")
 
     def spec(self, **over):
         s = {"name": "Daybreak", "tagline": "Small habits.", "colors": [{"name": "Ink", "hex": "#14110f", "role": "text"}, {"name": "Paper", "hex": "#fff8e1", "role": "background"},
@@ -213,4 +214,5 @@ class BrandBoardTests(Tmp):
     def test_the_slot_and_provider_exist(self):
         reg = json.load(open(os.path.join(ROOT, "skills", "hyperskill", "integrations.json"), encoding="utf-8"))
         self.assertEqual(reg["slots"]["brand-board"]["providers"], ["hs-brand-board"])
-        self.assertTrue(reg["providers"]["hs-brand-board"]["builtin"])
+        self.assertEqual(reg["providers"]["hs-brand-board"]["pack"], "design-pack")
+        self.assertFalse(reg["providers"]["hs-brand-board"].get("builtin"), "it comes with the design pack, not with HyperSkill")

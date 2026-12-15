@@ -59,16 +59,72 @@
         "why": "evidence for the library decision, recorded with `decide`"
       },
       {
-        "slot": "site-scaffold",
-        "need": "situational",
-        "when": "only if the product is a standard site (landing, sign-in, dashboard) and the stack is not fixed yet",
-        "why": "a generated, browser-tested starting point saves the foundation work, but it must be chosen before the stack"
-      },
-      {
         "slot": "explainer-figure",
         "need": "situational",
         "when": "when an idea in the design (cache key, queue, auth flow) is hard to explain in words",
         "why": "an interactive figure makes the architecture review concrete"
+      }
+    ],
+    "design": [
+      {
+        "slot": "design-pack",
+        "need": "core",
+        "when": "at the start of the phase, before anything is drawn",
+        "why": "the HyperSkill design pack is the designer for this phase: it runs direction, tokens, mockups and the design checks in one place. When it is not installed, follow the fallback in hs-design"
+      },
+      {
+        "slot": "design-direction",
+        "need": "core",
+        "when": "first, from the research and the plan's users and jobs",
+        "why": "one written direction stops the build from drifting into a generic look"
+      },
+      {
+        "slot": "design-reference",
+        "need": "optional",
+        "when": "when the owner has products or screenshots they want it to feel like",
+        "why": "named references make the direction concrete and checkable"
+      },
+      {
+        "slot": "icons",
+        "need": "situational",
+        "when": "when the mockups need icons",
+        "why": "one collection, chosen once, with its licence recorded"
+      },
+      {
+        "slot": "animation",
+        "need": "optional",
+        "when": "when motion is part of the direction",
+        "why": "motion rules are written into the tokens before code, not added at the end"
+      },
+      {
+        "slot": "logo-design",
+        "need": "situational",
+        "when": "only if the product has no logo yet",
+        "why": "the mark sets colours and shapes the rest of the screens follow"
+      },
+      {
+        "slot": "brand-board",
+        "need": "optional",
+        "when": "when the owner wants the direction on one page to share or approve",
+        "why": "a one-page board is quicker to approve than a folder of mockups"
+      },
+      {
+        "slot": "design-critique",
+        "need": "core",
+        "when": "after the mockups exist, before asking for approval",
+        "why": "a ranked critique of the mockups is cheaper than fixing built screens"
+      },
+      {
+        "slot": "a11y-audit",
+        "need": "core",
+        "when": "as soon as the colour tokens exist",
+        "why": "the contrast-measured check needs measured ratios, not a guess"
+      },
+      {
+        "slot": "responsive-check",
+        "need": "situational",
+        "when": "when the mockups are HTML",
+        "why": "catches sideways scrolling and tiny tap targets at phone width before they are built"
       }
     ],
     "foundation": [
@@ -97,12 +153,6 @@
         "need": "core",
         "when": "before any pixels, once per project (one design voice only)",
         "why": "sets the look and dials so the UI is a decision, not a default"
-      },
-      {
-        "slot": "design-system-generation",
-        "need": "situational",
-        "when": "instead of design-direction when you want generated tokens and font pairing (not both)",
-        "why": "tokens, palette and type from local data feed the design system"
       },
       {
         "slot": "design-reference",
@@ -145,12 +195,6 @@
         "need": "situational",
         "when": "when the UI, README or landing has written copy",
         "why": "flags AI-sounding text; claims must still be true"
-      },
-      {
-        "slot": "site-scaffold",
-        "need": "situational",
-        "when": "only if the site was scaffolded in plan, or the project is a standard site and the stack allows it",
-        "why": "generates pages, API routes and browser checks from one config"
       },
       {
         "slot": "implementation-discipline",
@@ -267,12 +311,6 @@
         "need": "core",
         "when": "on the launch copy, README and landing text",
         "why": "claims must be true and the text must not read as generated"
-      },
-      {
-        "slot": "site-scaffold",
-        "need": "situational",
-        "when": "only for a missing landing or download page on a standard site",
-        "why": "generates the page and tests it in a browser"
       },
       {
         "slot": "explainer-figure",

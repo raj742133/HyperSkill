@@ -1,7 +1,7 @@
 {
   "name": "hyperskill",
   "version": "0.2.0",
-  "description": "Orchestrates a product from research to shipped, monitored and promoted: nine gated phases with evidence-based verification.",
+  "description": "Orchestrates a product from research to shipped, monitored and promoted: ten gated phases with evidence-based verification, calling the hyperskill-design pack before the build.",
   "keywords": [
     "orchestration",
     "saas",

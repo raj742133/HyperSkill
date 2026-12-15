@@ -190,7 +190,8 @@
         ]
       },
       "provides": "Design-direction skills with dials for variance, motion intensity and density. Image-generation variants exist but need an image model - not used by HyperSkill.",
-      "risks": []
+      "risks": [],
+      "pack": "design-pack"
     },
     "impeccable": {
       "name": "impeccable",
@@ -210,7 +211,8 @@
       "risks": [
         "installs a design hook that runs on file edits",
         "live mode needs a local dev server - use on development only"
-      ]
+      ],
+      "pack": "design-pack"
     },
     "emil-skills": {
       "name": "Emil Kowalski skills",
@@ -234,7 +236,8 @@
         ]
       },
       "provides": "Animation craft (animate, review-animations, improve-animations), prototype, pick-ui-library, mobile-native feel.",
-      "risks": []
+      "risks": [],
+      "pack": "design-pack"
     },
     "open-code-review": {
       "name": "Open Code Review (Alibaba): bundled skills, needs the ocr CLI",
@@ -399,27 +402,8 @@
         "MCP server with network access and file writes into the project",
         "each icon collection has its own licence (some need attribution or restrict commercial use): record the chosen collection's licence",
         "upstream icon source not verified"
-      ]
-    },
-    "ui-ux-pro-max": {
-      "name": "UI UX Pro Max",
-      "repo": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "kind": "skill+cli",
-      "license": "MIT",
-      "policy": "recommended",
-      "install": [
-        "npm install -g ui-ux-pro-max-cli && uipro init --ai claude"
       ],
-      "detect": {
-        "skills": [
-          "ui-ux-pro-max"
-        ]
-      },
-      "provides": "Local searchable design data (styles, palettes, font pairings, reasoning rules, stack guidelines) and a design-system generator. Python stdlib scripts, no network per README.",
-      "risks": [
-        "global npm install of a third-party CLI",
-        "overlaps taste-skill: pick ONE design-direction voice per project and record it as a decision"
-      ]
+      "pack": "design-pack"
     },
     "superpowers": {
       "name": "Superpowers",
@@ -696,30 +680,6 @@
         "builds are long: its own guidance quotes hours for larger figures, so agree the size with the owner first"
       ]
     },
-    "sitewright": {
-      "name": "Sitewright (the owner's own skill, bundled in packs/sitewright)",
-      "repo": "raj742133/sitewright",
-      "kind": "skill",
-      "license": "MIT",
-      "policy": "opt-in",
-      "install": [
-        "hyperskill.py integrations enable sitewright   (bundled pack, no download)",
-        "or standalone: git clone https://github.com/raj742133/sitewright && cd sitewright && ./install.sh"
-      ],
-      "detect": {
-        "skills": [
-          "sitewright"
-        ]
-      },
-      "provides": "Generates a complete Next.js 15 site from picked modules (landing, sign-in, MFA accounts, publishing, dashboard, connect-a-phone, ingest API) from one site.json, with motion, icons and ready-made components, then drives it in headless Chromium at 1280, 390 and 360 px. Written by the project owner; read at README and site level, its scripts were not audited line by line.",
-      "risks": [
-        "it generates a whole app and backend: choose it in the plan phase, before the stack is decided, or it will fight your own architecture",
-        "generated code is a starting point: the foundation, product, ship and harden gates still apply (auth, tenant scoping, validation, rate limits)",
-        "its templates fetch fonts from Google Fonts and icons from api.iconify.design, and the browser checks need Chromium: review that against your privacy and CSP decisions",
-        "sign-in and MFA modules ship development-only passwords and secrets in .env.local: replace them before any deploy",
-        "bundles Hairline (MIT, Lucas Marques) figures: keep packs/sitewright/THIRD_PARTY_NOTICES.md with it"
-      ]
-    },
     "hallmark": {
       "name": "Hallmark",
       "repo": "nutlope/hallmark",
@@ -743,7 +703,8 @@
         "theme.mjs photos downloads Wikimedia Commons images only when asked; each keeps its own licence",
         "sloplint writes a .hallmark/ folder into the project; --render needs puppeteer-core and Chrome",
         "its stamp line must be the first line of the CSS; a lint pass shows the rules were followed, not that the design is good"
-      ]
+      ],
+      "pack": "design-pack"
     },
     "humanizer": {
       "name": "Humanizer",
@@ -841,7 +802,7 @@
       "policy": "recommended",
       "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-watch"
+        "bundled in the design pack at design-pack/skills/hs-watch"
       ],
       "detect": {
         "skills": [
@@ -864,7 +825,7 @@
       "policy": "recommended",
       "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-convert"
+        "bundled in the design pack at design-pack/skills/hs-convert"
       ],
       "detect": {
         "skills": [
@@ -884,9 +845,8 @@
       "kind": "skill",
       "license": "MIT",
       "policy": "recommended",
-      "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-logo"
+        "bundled in the design pack at design-pack/skills/hs-logo"
       ],
       "detect": {
         "skills": [
@@ -899,16 +859,16 @@
         "PNG output needs a Chrome-family browser; without one only the SVG parts are made",
         "a generated mark is a starting point: check it is not close to an existing brand before real use (trademark search is not something this does)",
         "text is only safe as outlines in a final file"
-      ]
+      ],
+      "pack": "design-pack"
     },
     "hs-a11y-review": {
       "name": "hs-a11y-review (bundled)",
       "kind": "skill",
       "license": "MIT",
       "policy": "recommended",
-      "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-a11y-review"
+        "bundled in the design pack at design-pack/skills/hs-a11y-review"
       ],
       "detect": {
         "skills": [
@@ -921,16 +881,16 @@
         "measures declared and computed colours only: gradients, images and opacity tricks are listed as not measured",
         "contrast is one part of accessibility; the checklist still has to be walked by hand",
         "page checks need a Chrome-family browser and run a temporary copy of the page"
-      ]
+      ],
+      "pack": "design-pack"
     },
     "hs-responsive": {
       "name": "hs-responsive (bundled)",
       "kind": "skill",
       "license": "MIT",
       "policy": "recommended",
-      "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-responsive"
+        "bundled in the design pack at design-pack/skills/hs-responsive"
       ],
       "detect": {
         "skills": [
@@ -942,16 +902,16 @@
       "risks": [
         "page checks need a Chrome-family browser and run a temporary copy of the page",
         "it measures; it does not judge layout taste, so look at screenshots too"
-      ]
+      ],
+      "pack": "design-pack"
     },
     "hs-design-review": {
       "name": "hs-design-review (bundled)",
       "kind": "skill",
       "license": "MIT",
       "policy": "recommended",
-      "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-design-review"
+        "bundled in the design pack at design-pack/skills/hs-design-review"
       ],
       "detect": {
         "skills": [
@@ -962,7 +922,8 @@
       "vetted": "2026-10-25: written for this project from the one-line descriptions of a set of Figma Community skills seen in a post; the Figma pages themselves could not be opened, so nothing was read or copied from them. Tested here with headless Chrome.",
       "risks": [
         "a method, not a tool: quality depends on looking at the running page, and it should run in a fresh context"
-      ]
+      ],
+      "pack": "design-pack"
     },
     "hs-e2e": {
       "name": "hs-e2e (bundled)",
@@ -971,7 +932,7 @@
       "policy": "recommended",
       "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-e2e"
+        "bundled in the design pack at design-pack/skills/hs-e2e"
       ],
       "detect": {
         "skills": [
@@ -991,9 +952,8 @@
       "kind": "skill",
       "license": "MIT",
       "policy": "recommended",
-      "builtin": true,
       "install": [
-        "already bundled in this plugin at skills/hs-brand-board"
+        "bundled in the design pack at design-pack/skills/hs-brand-board"
       ],
       "detect": {
         "skills": [
@@ -1005,6 +965,28 @@
       "risks": [
         "fonts are shown by name only: the board does not embed or fetch them",
         "a board shows decisions, it does not make them: the palette and logo must already be chosen"
+      ],
+      "pack": "design-pack"
+    },
+    "hyperskill-design": {
+      "name": "HyperSkill design pack (the owner's own plugin, bundled in design-pack/)",
+      "repo": "raj742133/HyperSkill",
+      "kind": "plugin",
+      "license": "MIT for the owner's skills; each vendored pack keeps its own licence (design-pack/packs/manifest.json)",
+      "policy": "recommended",
+      "install": [
+        "/plugin install hyperskill-design@hyperskill   (same marketplace as HyperSkill)",
+        "or one skill at a time: hyperskill.py integrations enable hs-logo (or impeccable, taste-skill ...)   (bundled, no download)"
+      ],
+      "detect": {
+        "skills": [
+          "hyperskill-design"
+        ]
+      },
+      "provides": "The design phase in one place: direction (Taste skill, Hallmark), critique and polish (Impeccable, hs-design-review), motion (Emil Kowalski's skills), icons (Better Icons), logo, brand board, measured contrast and phone-width checks. Its router skill hyperskill-design says which to use for each gate item.",
+      "vetted": "2026-12-15: split out of HyperSkill on the owner's request; the skills inside were already vetted where they were before (see each provider). UI UX Pro Max was removed from HyperSkill on 2026-12-15, also on the owner's request.",
+      "risks": [
+        "it carries third-party skills: each keeps its own licence and risks, listed under its own provider here"
       ]
     },
     "owner-video-skill": {
@@ -1189,12 +1171,6 @@
       ],
       "fallback": "the project's existing icon library; one collection only"
     },
-    "design-system-generation": {
-      "providers": [
-        "ui-ux-pro-max"
-      ],
-      "fallback": "hs-product/references/design-system.md"
-    },
     "design-reference": {
       "providers": [
         "uizze"
@@ -1231,12 +1207,6 @@
         "hyperfigure"
       ],
       "fallback": "a plain Mermaid or hand-written SVG diagram, with no interaction (see the diagramming guidance for artifacts)"
-    },
-    "site-scaffold": {
-      "providers": [
-        "sitewright"
-      ],
-      "fallback": "hand-written pages and routes following the hs-product design-system and the plan's architecture"
     },
     "architecture-diagram": {
       "providers": [
@@ -1298,6 +1268,12 @@
         "owner-video-skill"
       ],
       "fallback": "skip the promo video and say so; Launch is the go-live audit only"
+    },
+    "design-pack": {
+      "providers": [
+        "hyperskill-design"
+      ],
+      "fallback": "the fallback route in skills/hs-design/SKILL.md: skills/hs-product/references/design-system.md, then each design slot on its own"
     }
   }
 }

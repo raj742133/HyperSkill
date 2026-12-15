@@ -177,7 +177,7 @@ FIXES = [
     ("Make every page mobile optimised", "product", "Check every page at phone width: tap targets, text size, spacing."),
 ]
 
-# Features to add to an existing site. `hint` names a Sitewright option that already covers it.
+# Features to add to an existing site. `hint` names a ready-made option that already covers it, if any.
 ADDONS = [
     ("Dark mode toggle", "product", "A theme switch that follows the system by default and remembers the choice.", ""),
     ("Cookie banner", "launch", "A simple consent banner, only if you set non-essential cookies.", ""),
@@ -185,14 +185,14 @@ ADDONS = [
     ("Back-to-top button", "product", "A button that appears on long pages and moves focus to the top.", ""),
     ("Loading animations", "product", "Skeletons or progress that match the layout of what is loading.", ""),
     ("Hover states", "product", "Visible hover and focus states on every interactive element.", ""),
-    ("Scroll progress bar", "product", "A thin bar showing how far down the page you are.", "Sitewright extra: scroll-progress"),
+    ("Scroll progress bar", "product", "A thin bar showing how far down the page you are.", ""),
     ("Copy button", "product", "One-click copy for codes, links and commands, with confirmation.", ""),
     ("Print stylesheet", "product", "Pages print cleanly without navigation or backgrounds.", ""),
     ("Sticky header", "product", "A header that stays reachable without covering content.", ""),
     ("Skip to content", "product", "A first-focus link that jumps past the navigation.", ""),
     ("Password visibility toggle", "product", "Let people show the password they are typing.", ""),
     ("UTM tracking", "launch", "Capture campaign parameters, respecting your privacy policy.", ""),
-    ("Confirmation modals", "product", "Ask before destructive actions, with a clear cancel.", "Sitewright component: hold-to-confirm"),
+    ("Confirmation modals", "product", "Ask before destructive actions, with a clear cancel.", ""),
     ("Last updated date", "product", "Show when content last changed, from real data.", ""),
     ("Expandable FAQ", "product", "Accessible disclosure rows, one question each.", ""),
     ("Floating contact button", "product", "A persistent contact entry point that does not cover content.", ""),
@@ -201,20 +201,20 @@ ADDONS = [
 ]
 
 
-# The ten styles people ask for by name: (name, key of the same style in the generated UI UX Pro Max list, what it is for).
+# The ten styles people ask for by name: (name, what it is for).
 # They sit in their own group so they are one click, and each comes with rules in skills/hs-product/references/style-recipes.md.
-# A pick here and a pick in the big list replace each other (one style per product).
+# One style per product: a pick here replaces any earlier pick.
 POPULAR_STYLES = [
-    ("Skeuomorphism", "skeuomorphism", "Interfaces that imitate real objects. For tools people picture as physical: audio, journals, calculators, games."),
-    ("Neumorphism", "neumorphism", "Soft shapes pressed out of one surface. Lowest contrast of the ten: only for a few large controls, with extra edges and focus rings."),
-    ("Glassmorphism", "glassmorphism", "Frosted translucent panels over a rich backdrop. Needs a worst-case contrast check and a solid fallback."),
-    ("Claymorphism", "claymorphism", "Soft, puffy, toy-like shapes. Friendly products; keep text on dark ink, not pastel."),
-    ("Brutalism", "brutalism", "Raw, hard-edged, thick borders, hard shadows. A loud honest voice; give it a focus ring that is not the border."),
-    ("Minimalism", "minimalism-swiss-style", "Few elements, space, strong type, one accent. For content-first products and long sessions."),
-    ("Maximalism", "gen-z-chaos-maximalism", "Dense, layered, loud on a strong grid. Brand-as-show products; body copy on a calm panel, every animation switchable."),
-    ("Liquid Glass", "liquid-glass", "Apple's translucent, light-bending material. For a floating controls layer only, one glass layer per view."),
-    ("Bento Grid", "bento-box-grid", "Tiles of different weight, each one idea. Only when the content really differs in weight; DOM order is the reading order."),
-    ("Spatial UI", "spatial-ui-visionos", "Depth, floating panels, large targets for gaze and gesture. Keep motion subtle and optional."),
+    ("Skeuomorphism", "Interfaces that imitate real objects. For tools people picture as physical: audio, journals, calculators, games."),
+    ("Neumorphism", "Soft shapes pressed out of one surface. Lowest contrast of the ten: only for a few large controls, with extra edges and focus rings."),
+    ("Glassmorphism", "Frosted translucent panels over a rich backdrop. Needs a worst-case contrast check and a solid fallback."),
+    ("Claymorphism", "Soft, puffy, toy-like shapes. Friendly products; keep text on dark ink, not pastel."),
+    ("Brutalism", "Raw, hard-edged, thick borders, hard shadows. A loud honest voice; give it a focus ring that is not the border."),
+    ("Minimalism", "Few elements, space, strong type, one accent. For content-first products and long sessions."),
+    ("Maximalism", "Dense, layered, loud on a strong grid. Brand-as-show products; body copy on a calm panel, every animation switchable."),
+    ("Liquid Glass", "Apple's translucent, light-bending material. For a floating controls layer only, one glass layer per view."),
+    ("Bento Grid", "Tiles of different weight, each one idea. Only when the content really differs in weight; DOM order is the reading order."),
+    ("Spatial UI", "Depth, floating panels, large targets for gaze and gesture. Keep motion subtle and optional."),
 ]
 
 # Services you can run yourself, as tracked checks: (name, phase, group label, what it is, what done looks like).

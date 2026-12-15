@@ -302,7 +302,7 @@
   }
 
   /* ---------- the catalogue: pick what to use ---------- */
-  const CLUSTERS = [["Checks and scope", ["tells", "concepts", "fixes", "addons", "selfhost"]], ["Look and feel", ["styles-popular"]], ["Sitewright", ["sw-"]], ["Design systems (UI UX Pro Max)", ["uu-"]], ["Skills and figures", ["impeccable", "skills", "figures"]]];
+  const CLUSTERS = [["Checks and scope", ["tells", "concepts", "fixes", "addons", "selfhost"]], ["Look and feel", ["styles-popular"]], ["Skills and figures", ["impeccable", "skills", "figures"]]];
   const clusterOf = (id) => CLUSTERS.findIndex(([, ids]) => ids.some((p) => id === p || (p.endsWith("-") && id.startsWith(p))));
 
   async function loadCatalog() {
@@ -404,7 +404,7 @@
       for (const x of gs) {
         const b = el("button"); b.type = "button"; if (x.id === g.id) b.setAttribute("aria-current", "true");
         const n = x.items.filter((i) => pick.has(i.id)).length;
-        b.append(el("span", "", x.title.replace(/^(Sitewright|UI UX Pro Max|Impeccable|Hyperfigure): /, "")), el("span", "n" + (n ? " on" : ""), n ? `${n}/${x.items.length}` : String(x.items.length)));
+        b.append(el("span", "", x.title.replace(/^(Impeccable|Hyperfigure): /, "")), el("span", "n" + (n ? " on" : ""), n ? `${n}/${x.items.length}` : String(x.items.length)));
         b.addEventListener("click", () => { activeGroup = x.id; kitLimit = 80; $("kit-search").value = ""; kitSig = ""; drawKit(); });
         nav.append(b);
       }
@@ -425,22 +425,10 @@
     if (rows.length > shown) { const b = el("button", "chip", "show more"); b.type = "button"; b.addEventListener("click", () => { kitLimit += 120; kitSig = ""; drawKit(); }); more.append(b); }
   }
 
-  function drawPlacements() {
-    const pl = state.placements || [], list = $("pl-list"); list.replaceChildren();
-    $("pl-count").textContent = pl.length ? `· ${pl.filter((p) => p.placed && p.used_in).length} of ${pl.length} placed and used` : "";
-    for (const p of pl) {
-      const li = el("li"), head = el("div", "xt-head"); const st = el("span", "xt-st", p.placed && p.used_in ? "used" : (p.placed ? "placed, not in code yet" : "not placed")); st.dataset.s = p.placed && p.used_in ? "done" : "open";
-      head.append(st, el("b", "", p.name), el("span", "sub", p.where || "Claude has not said where yet")); li.append(head);
-      if (p.used_in) li.append(el("p", "sp-dec", "found in " + p.used_in)); list.append(li);
-    }
-    if (!pl.length) list.append(el("li", "sub", "Pick Sitewright components or figures above; Claude records where each one goes and the check confirms it is really used."));
-  }
-
   function drawExtras() {
     const ex = state.extras || [];
     $("xt").hidden = !(ex.length && mode === "live");
     if ($("xt").hidden) return;
-    drawPlacements();
     const open = ex.filter((e) => e.state === "open").length;
     $("xt-count").textContent = `· ${open} open of ${ex.length}`;
     const list = $("xt-list"); list.replaceChildren();

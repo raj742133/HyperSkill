@@ -1,0 +1,14 @@
+{
+  "name": "hyperskill-design",
+  "version": "0.1.0",
+  "description": "HyperSkill's design pack: direction, tokens, mockups, logo, brand board and measured design checks, called by HyperSkill's design phase before the build.",
+  "keywords": [
+    "design",
+    "design-system",
+    "accessibility",
+    "logo"
+  ],
+  "author": {
+    "name": "raj742133"
+  }
+}

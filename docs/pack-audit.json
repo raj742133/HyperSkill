@@ -1,16 +1,4 @@
 {
- "packs/better-icons": {
-  "files": 2,
-  "counts": {
-   "network": 0,
-   "run-programs": 0,
-   "dynamic-code": 0,
-   "download-and-run": 1,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 0
-  }
- },
  "packs/cloudflare-security-audit": {
   "files": 21,
   "counts": {
@@ -35,30 +23,6 @@
    "obfuscation": 1
   }
  },
- "packs/emil-skills": {
-  "files": 24,
-  "counts": {
-   "network": 0,
-   "run-programs": 0,
-   "dynamic-code": 0,
-   "download-and-run": 2,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 0
-  }
- },
- "packs/hallmark": {
-  "files": 129,
-  "counts": {
-   "network": 4,
-   "run-programs": 11,
-   "dynamic-code": 0,
-   "download-and-run": 2,
-   "credentials": 1,
-   "writes-outside": 1,
-   "obfuscation": 0
-  }
- },
  "packs/humanizer": {
   "files": 2,
   "counts": {
@@ -81,18 +45,6 @@
    "credentials": 43,
    "writes-outside": 0,
    "obfuscation": 0
-  }
- },
- "packs/impeccable": {
-  "files": 54,
-  "counts": {
-   "network": 20,
-   "run-programs": 0,
-   "dynamic-code": 0,
-   "download-and-run": 0,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 1
   }
  },
  "packs/karpathy-skills": {
@@ -131,18 +83,6 @@
    "obfuscation": 0
   }
  },
- "packs/sitewright": {
-  "files": 353,
-  "counts": {
-   "network": 15,
-   "run-programs": 7,
-   "dynamic-code": 0,
-   "download-and-run": 11,
-   "credentials": 10,
-   "writes-outside": 0,
-   "obfuscation": 0
-  }
- },
  "packs/slopmonster": {
   "files": 11,
   "counts": {
@@ -167,30 +107,6 @@
    "obfuscation": 0
   }
  },
- "packs/taste-skill": {
-  "files": 39,
-  "counts": {
-   "network": 7,
-   "run-programs": 3,
-   "dynamic-code": 1,
-   "download-and-run": 1,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 0
-  }
- },
- "packs/ui-ux-pro-max": {
-  "files": 125,
-  "counts": {
-   "network": 2,
-   "run-programs": 25,
-   "dynamic-code": 0,
-   "download-and-run": 14,
-   "credentials": 6,
-   "writes-outside": 9,
-   "obfuscation": 2
-  }
- },
  "packs/watch": {
   "files": 9,
   "counts": {
@@ -199,30 +115,6 @@
    "dynamic-code": 0,
    "download-and-run": 18,
    "credentials": 1,
-   "writes-outside": 0,
-   "obfuscation": 0
-  }
- },
- "skills/hs-a11y-review": {
-  "files": 3,
-  "counts": {
-   "network": 0,
-   "run-programs": 1,
-   "dynamic-code": 0,
-   "download-and-run": 0,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 1
-  }
- },
- "skills/hs-brand-board": {
-  "files": 2,
-  "counts": {
-   "network": 0,
-   "run-programs": 0,
-   "dynamic-code": 0,
-   "download-and-run": 0,
-   "credentials": 0,
    "writes-outside": 0,
    "obfuscation": 0
   }
@@ -239,7 +131,7 @@
    "obfuscation": 0
   }
  },
- "skills/hs-design-review": {
+ "skills/hs-design": {
   "files": 1,
   "counts": {
    "network": 0,
@@ -288,7 +180,7 @@
   }
  },
  "skills/hs-launch": {
-  "files": 5,
+  "files": 2,
   "counts": {
    "network": 0,
    "run-programs": 0,
@@ -297,18 +189,6 @@
    "credentials": 0,
    "writes-outside": 0,
    "obfuscation": 0
-  }
- },
- "skills/hs-logo": {
-  "files": 3,
-  "counts": {
-   "network": 0,
-   "run-programs": 2,
-   "dynamic-code": 0,
-   "download-and-run": 0,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 1
   }
  },
  "skills/hs-operate": {
@@ -357,18 +237,6 @@
    "credentials": 0,
    "writes-outside": 0,
    "obfuscation": 0
-  }
- },
- "skills/hs-responsive": {
-  "files": 2,
-  "counts": {
-   "network": 0,
-   "run-programs": 1,
-   "dynamic-code": 0,
-   "download-and-run": 0,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 1
   }
  },
  "skills/hs-scale": {
@@ -421,6 +289,138 @@
  },
  "skills/hyperskill": {
   "files": 9,
+  "counts": {
+   "network": 0,
+   "run-programs": 0,
+   "dynamic-code": 0,
+   "download-and-run": 0,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 0
+  }
+ },
+ "design-pack/packs/better-icons": {
+  "files": 2,
+  "counts": {
+   "network": 0,
+   "run-programs": 0,
+   "dynamic-code": 0,
+   "download-and-run": 1,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 0
+  }
+ },
+ "design-pack/packs/emil-skills": {
+  "files": 24,
+  "counts": {
+   "network": 0,
+   "run-programs": 0,
+   "dynamic-code": 0,
+   "download-and-run": 2,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 0
+  }
+ },
+ "design-pack/packs/hallmark": {
+  "files": 129,
+  "counts": {
+   "network": 4,
+   "run-programs": 11,
+   "dynamic-code": 0,
+   "download-and-run": 2,
+   "credentials": 1,
+   "writes-outside": 1,
+   "obfuscation": 0
+  }
+ },
+ "design-pack/packs/impeccable": {
+  "files": 54,
+  "counts": {
+   "network": 20,
+   "run-programs": 0,
+   "dynamic-code": 0,
+   "download-and-run": 0,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 1
+  }
+ },
+ "design-pack/packs/taste-skill": {
+  "files": 39,
+  "counts": {
+   "network": 7,
+   "run-programs": 3,
+   "dynamic-code": 1,
+   "download-and-run": 1,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 0
+  }
+ },
+ "design-pack/skills/hs-a11y-review": {
+  "files": 3,
+  "counts": {
+   "network": 0,
+   "run-programs": 1,
+   "dynamic-code": 0,
+   "download-and-run": 0,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 1
+  }
+ },
+ "design-pack/skills/hs-brand-board": {
+  "files": 2,
+  "counts": {
+   "network": 0,
+   "run-programs": 0,
+   "dynamic-code": 0,
+   "download-and-run": 0,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 0
+  }
+ },
+ "design-pack/skills/hs-design-review": {
+  "files": 1,
+  "counts": {
+   "network": 0,
+   "run-programs": 0,
+   "dynamic-code": 0,
+   "download-and-run": 0,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 0
+  }
+ },
+ "design-pack/skills/hs-logo": {
+  "files": 3,
+  "counts": {
+   "network": 0,
+   "run-programs": 2,
+   "dynamic-code": 0,
+   "download-and-run": 0,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 1
+  }
+ },
+ "design-pack/skills/hs-responsive": {
+  "files": 2,
+  "counts": {
+   "network": 0,
+   "run-programs": 1,
+   "dynamic-code": 0,
+   "download-and-run": 0,
+   "credentials": 0,
+   "writes-outside": 0,
+   "obfuscation": 1
+  }
+ },
+ "design-pack/skills/hyperskill-design": {
+  "files": 1,
   "counts": {
    "network": 0,
    "run-programs": 0,

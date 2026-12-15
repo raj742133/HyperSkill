@@ -1,0 +1,10 @@
+{
+  "_about": "Third-party design skills bundled in the HyperSkill design pack. Files are copied unmodified by scripts/vendor_packs.py from the pinned commit; nothing here loads until a project runs `hyperskill.py integrations enable ID` or installs the hyperskill-design plugin.",
+  "packs": {
+    "impeccable": {"repo": "pbakaus/impeccable", "license": "Apache-2.0", "copy": [["plugin/skills/impeccable", "skills/impeccable"]]},
+    "taste-skill": {"repo": "Leonxlnx/taste-skill", "license": "MIT", "copy": [["skills/taste-skill", "skills/taste-skill"]]},
+    "emil-skills": {"repo": "emilkowalski/skills", "license": "MIT", "copy": [["skills/*", "skills/"]]},
+    "hallmark": {"repo": "nutlope/hallmark", "license": "MIT", "copy": [["skills/hallmark", "skills/hallmark"]]},
+    "better-icons": {"repo": "better-auth/better-icons", "license": "MIT", "copy": [["skills/SKILL.md", "skills/better-icons/SKILL.md"]]}
+  }
+}

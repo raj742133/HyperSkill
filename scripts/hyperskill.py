@@ -25,9 +25,8 @@ Usage:
                                                     tell the live view what is happening right now
   hyperskill.py preview [list|add NAME --url U|--path P|remove NAME|detect]   what is being built, shown live in the dashboard
   hyperskill.py brief [show|set --file F|finding add ...|req add ...|resolve ID --state S]   the pasted idea, gaps and conflicts, your answers
-  hyperskill.py place [list|add ITEM --where W --why T|check --close]   where each picked component or figure is used, and proof it is
-  hyperskill.py catalog [list|select|unselect|brief|sitewright] [IDS] [--group G --all|--recommended]
-                                                    pick what to use (Sitewright parts, styles, checks, add-ons); the picks reach the build
+  hyperskill.py catalog [list|select|unselect|brief] [IDS] [--group G --all|--recommended]
+                                                    pick what to use (styles, skills, checks, add-ons); the picks reach the build
   hyperskill.py extras [list|done ID --evidence T|waive ID --reason T]   the checks that came from your picks
   hyperskill.py skills [list] [--phase P] [--json]  what each phase should use, when and why (the skill plan)
   hyperskill.py skills pull ID [--why T] [--user-approved]   install a bundled skill for this phase (opt-in ones need the user's yes)
@@ -171,6 +170,22 @@ def load_state(root):
     st.setdefault("tenancy", "organization")
     st.setdefault("unavailable", [])
     st.setdefault("integrations", {"enabled": [], "disabled": []})
+    add_new_phases(st)
+    return st
+
+
+def add_new_phases(st):
+    """A project started before a phase existed (the design phase came after plan in 0.3) gets it here, in memory, saved with the
+    next change: pending if the project has not reached that point yet, skipped with a reason if it is already past it."""
+    phases = st.setdefault("phases", {})
+    ids = [p["id"] for p in load_gates()]
+    for i, pid in enumerate(ids):
+        if pid in phases:
+            continue
+        cur = st.get("current")
+        past = cur is None or (cur in ids and ids.index(cur) > i)
+        phases[pid] = {"status": "skipped", "gate": {}, "reason": "added to HyperSkill after this project had passed this point"} \
+            if past else {"status": "pending", "gate": {}}
     return st
 
 
@@ -1099,26 +1114,6 @@ def cmd_work(args):
         print("\n".join(lines))
 
 
-def cmd_place(args):
-    st = load_state(args.root)
-    me = sys.modules[__name__]
-    a = args.action or "list"
-    if a == "add":
-        if not args.target:
-            die("give the catalogue item id, e.g. sw-components/ring-chart")
-        brief.add_place(me, args.root, st, args.target, args.where, args.why)
-        save_state(args.root, st)
-        print("placed %s" % args.target)
-        return
-    rows = brief.check(me, args.root, st, close=a == "check" and args.close)
-    if a == "check" and args.close:
-        save_state(args.root, st)
-    for r in rows:
-        print("%-34s placed=%-5s used=%s%s" % (r["id"], "yes" if r["placed"] else "NO", r["used_in"] or "NOT FOUND", "   at: " + r["where"] if r["where"] else ""))
-    if not rows:
-        print("(no Sitewright components or figures picked)")
-
-
 def cmd_catalog(args):
     me = sys.modules[__name__]
     st = load_state(args.root)
@@ -1169,8 +1164,6 @@ def cmd_catalog(args):
         phase = args.phase or st["current"]
         print(cat.brief(me, args.root, st, phase) or "(nothing picked for this phase)")
         return
-    if action == "sitewright":
-        print(json.dumps(cat.sitewright_config(st), indent=2, ensure_ascii=False))
 
 
 def cmd_extras(args):
@@ -1221,14 +1214,29 @@ def load_integrations():
 
 DEFAULT_ON = "karpathy-skills"
 PACKS_DIR = os.path.normpath(os.path.join(_HERE, "..", "packs"))
+DESIGN_PACK_DIR = os.path.normpath(os.path.join(_HERE, "..", "design-pack"))
+# Where bundled skills can be pulled from: core packs, the design pack's vendored packs, then the design pack's own skills
+# (hs-logo, hs-design-review ...), which ship as one-skill packs so a project can pull them without installing the whole plugin.
+PACK_DIRS = (PACKS_DIR, os.path.join(DESIGN_PACK_DIR, "packs"))
+DESIGN_SKILLS_DIR = os.path.join(DESIGN_PACK_DIR, "skills")
+
+
+def pack_source(pid):
+    """(skills folder, names) for a bundled provider: a pack folder, or one of the design pack's own skills."""
+    if not re.fullmatch(r"[a-z0-9-]+", pid):
+        return None, []
+    for d in PACK_DIRS:
+        base = os.path.join(d, pid, "skills")
+        if os.path.isdir(base):
+            return base, sorted(n for n in os.listdir(base) if os.path.isfile(os.path.join(base, n, "SKILL.md")))
+    if os.path.isfile(os.path.join(DESIGN_SKILLS_DIR, pid, "SKILL.md")):
+        return DESIGN_SKILLS_DIR, [pid]
+    return None, []
 
 
 def pack_skills(pid):
     """Names of the skill folders a bundled pack carries (empty when the provider is not bundled)."""
-    base = os.path.join(PACKS_DIR, pid, "skills")
-    if not os.path.isdir(base) or not re.fullmatch(r"[a-z0-9-]+", pid):
-        return []
-    return sorted(n for n in os.listdir(base) if os.path.isfile(os.path.join(base, n, "SKILL.md")))
+    return pack_source(pid)[1]
 
 
 def install_pack(root, st, pid):
@@ -1237,13 +1245,14 @@ def install_pack(root, st, pid):
     mine = set(done.get(pid, []))
     dest = os.path.join(root, ".claude", "skills")
     copied, kept = [], []
-    for name in pack_skills(pid):
+    base, names = pack_source(pid)
+    for name in names:
         target = os.path.join(dest, name)
         if os.path.exists(target) and name not in mine:
             kept.append(name)
             continue
         shutil.rmtree(target, ignore_errors=True)
-        shutil.copytree(os.path.join(PACKS_DIR, pid, "skills", name), target, symlinks=False)
+        shutil.copytree(os.path.join(base, name), target, symlinks=False)
         copied.append(name)
     if copied:
         done[pid] = sorted(mine | set(copied))
@@ -1542,16 +1551,8 @@ def build_parser():
     p.add_argument("--path", help="a built page or SKILL.md inside the project")
     p.set_defaults(fn=cmd_preview)
 
-    p = sub.add_parser("place", help="where each picked Sitewright component or figure is used")
-    p.add_argument("action", nargs="?", choices=["list", "add", "check"])
-    p.add_argument("target", nargs="?")
-    p.add_argument("--where")
-    p.add_argument("--why", default="")
-    p.add_argument("--close", action="store_true", help="check: close the checks of pieces that are placed and really used")
-    p.set_defaults(fn=cmd_place)
-
-    p = sub.add_parser("catalog", help="what you can pick from (Sitewright parts, styles, checks, add-ons ...) and what you picked")
-    p.add_argument("action", nargs="?", choices=["list", "select", "unselect", "set", "brief", "sitewright"])
+    p = sub.add_parser("catalog", help="what you can pick from (styles, skills, checks, add-ons ...) and what you picked")
+    p.add_argument("action", nargs="?", choices=["list", "select", "unselect", "set", "brief"])
     p.add_argument("ids", nargs="*", help="select|unselect: item ids such as concepts/rate-limiting")
     p.add_argument("--group")
     p.add_argument("--all", action="store_true", help="with --group: every item of the group")

@@ -76,7 +76,6 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(r["design-direction"]["provider"], "taste-skill")
         self.assertEqual(r["design-direction"]["need"], "core")
         self.assertEqual(r["implementation-discipline"]["status"], "ask")
-        self.assertEqual(r["site-scaffold"]["status"], "ask", "opt-in bundled skills wait for the user")
         self.assertEqual(self.rows("harden")["security-audit"]["status"], "pull")
         self.assertEqual(self.rows("operate")["canary"]["status"], "install", "gstack is opt-in and not bundled: the user installs it")
         self.assertEqual(self.rows("scale")["parallel-terminals"]["status"], "install")

@@ -88,7 +88,7 @@ def build():
             "slots": len(reg["slots"]),
             "providers": len(providers),
             "tests": count_tests(),
-            "packs": len(json.load(open(os.path.join(ROOT, "packs", "manifest.json"), encoding="utf-8"))["packs"]),
+            "packs": sum(len(json.load(open(os.path.join(ROOT, *m), encoding="utf-8"))["packs"]) for m in (("packs", "manifest.json"), ("design-pack", "packs", "manifest.json"))),
             "picks": sum(len(g["items"]) for g in json.load(open(os.path.join(ROOT, "skills", "hyperskill", "catalog.json"), encoding="utf-8"))["groups"]),
         },
         "policyCounts": policy_counts,
