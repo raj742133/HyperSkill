@@ -4,7 +4,7 @@ Method: each link from the supplied reading list was fetched and summarised from
 
 | Entry | What it is | Licence | Skill? | Policy in HyperSkill | Why |
 |---|---|---|---|---|---|
-| heygen-com/hyperframes | HTML/CSS -> deterministic MP4; ~21 agent skills (product-launch-video, faceless-explainer, embedded-captions, talking-head-recut, motion-graphics) | Apache-2.0 | plugin | recommended (`video`) | Core of the launch phase; local rendering, no network needed |
+| heygen-com/hyperframes | HTML/CSS -> deterministic MP4; ~21 agent skills (product-launch-video, faceless-explainer, embedded-captions, talking-head-recut, motion-graphics) | Apache-2.0 | plugin | recommended (`video`) | Was the core of the launch video track, now moved out to `extracted/video-track/`; local rendering, no network needed |
 | mathiaschu/watch (`/watch`) | Lets Claude "watch" a video: frames + local transcription | MIT | plugin | opt-in (`video-analysis`) | Downloads media, can read browser cookies, 1.5 GB model |
 | feitangyuan/onetake | Seamless no-cut launch videos | **PolyForm Noncommercial** | skill | **blocked on commercial projects** | Licence forbids commercial use |
 | SuhaasNv/claude-opus5.5-video | A code-generated 15 s showreel project | none stated | **not a skill** | reference only | No licence; inspiration, not a dependency |

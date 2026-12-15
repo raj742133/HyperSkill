@@ -414,6 +414,27 @@ class SixMoreProviderTests(IntegrationBase):
         self.install_fake_skill("slopmonster")
         self.assertEqual(self.resolve("copy-review")["use"], "slopmonster")
 
+    def test_launch_hands_promo_video_to_the_owners_video_skill_or_skips_it(self):
+        out = self.resolve("promo-video")
+        self.assertIsNone(out["use"])
+        self.assertIn("skip the promo video", out["fallback"])
+        self.install_fake_skill("video-skill")
+        self.assertEqual(self.resolve("promo-video")["use"], "owner-video-skill")
+
+    def test_launch_is_the_go_live_audit_only(self):
+        launch = next(p for p in gates() if p["id"] == "launch")
+        self.assertNotIn("promo-rendered", [i["id"] for i in launch["gate"]])
+        for slot in ("video", "video-analysis", "video-captions", "video-overlay", "voiceover"):
+            self.assertNotIn(slot, launch["slots"], slot)
+        self.assertIn("promo-video", launch["slots"])
+        refs = os.listdir(os.path.join(ROOT, "skills", "hs-launch", "references"))
+        self.assertEqual(refs, ["prelaunch.md"])
+        with open(os.path.join(ROOT, "skills", "hs-launch", "SKILL.md"), encoding="utf-8") as f:
+            text = f.read()
+        for gone in ("ffprobe", "renders/", "HyperFrames", "styles.md", "video-hyperframes.md", "explainer-structure.md"):
+            self.assertNotIn(gone, text, gone)
+        self.assertIn("integrations resolve promo-video", text)
+
     def test_video_prefers_hyperframes_over_hypit(self):
         self.install_fake_skill("hypit")
         self.irun("integrations", "enable", "hypit")

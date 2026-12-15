@@ -444,7 +444,7 @@
     },
     {
       "id": "launch",
-      "title": "Launch (promo and go-live audit)",
+      "title": "Launch (go-live audit)",
       "skill": "hs-launch",
       "gate": [
         {
@@ -453,19 +453,11 @@
         },
         {
           "id": "claims-true",
-          "text": "Every claim in the promo copy matches something the product really does"
-        },
-        {
-          "id": "promo-rendered",
-          "text": "Promo video(s) rendered and played back end to end by the user",
-          "needs": [
-            "human"
-          ],
-          "confirm": true
+          "text": "Every claim in the launch copy matches something the product really does"
         },
         {
           "id": "asset-licences",
-          "text": "Licences for fonts, music, sound effects and footage are checked and recorded"
+          "text": "Licences for fonts, icons, images and any other media used at launch are checked and recorded"
         },
         {
           "id": "prelaunch-audit",
@@ -473,11 +465,7 @@
         }
       ],
       "slots": [
-        "video",
-        "video-analysis",
-        "video-captions",
-        "video-overlay",
-        "voiceover",
+        "promo-video",
         "copy-review",
         "explainer-figure",
         "site-scaffold",

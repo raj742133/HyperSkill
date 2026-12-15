@@ -30,7 +30,7 @@
 
 HyperSkill's own code and text are under the MIT licence (`LICENSE`, copyright line names the GitHub owner; change it to your legal name if you prefer).
 
-**Derived reference text was rewritten.** Inputs 1, 2, 5 and 6 above (the playbook PDF, the starter kit, the pasted guide and the carousel screenshots) state no licence. On 2026-10-19 the files that were condensed from them were rewritten with new structure, headings, examples and wording: the plan, foundation, ship, harden and operate playbooks, `security-review.md`, `prelaunch.md`, `claude-md-template.md`, `working-loop.md`, `design-system.md` (designer pass), `styles.md` and `video-hyperframes.md`. Numbered-layer schemes, prompt templates and the kit's style-preset names were dropped. The video file's commands were re-sourced from the locally installed HyperFrames skill documentation.
+**Derived reference text was rewritten.** Inputs 1, 2, 5 and 6 above (the playbook PDF, the starter kit, the pasted guide and the carousel screenshots) state no licence. On 2026-10-19 the files that were condensed from them were rewritten with new structure, headings, examples and wording: the plan, foundation, ship, harden and operate playbooks, `security-review.md`, `prelaunch.md`, `claude-md-template.md`, `working-loop.md`, `design-system.md` (designer pass), `styles.md` and `video-hyperframes.md` (the last two now in `extracted/video-track/references/`). Numbered-layer schemes, prompt templates and the kit's style-preset names were dropped. The video file's commands were re-sourced from the locally installed HyperFrames skill documentation.
 
 **What this is not.** The rewrites were done by a model that had already read the originals, so it is not a clean-room reimplementation, and nobody has compared the old and new text for similarity. The gate items themselves (`gates.json`) are short practice checklists. If you want certainty, ask the authors for permission or have a person review the diff of those files against the sources before you publish. Facts, command names and flags are not copyrightable but may still be wrong; see below.
 
@@ -41,4 +41,4 @@ HyperSkill's own code and text are under the MIT licence (`LICENSE`, copyright l
 
 ## Not verified
 
-- The `npx hyperframes ...` commands in `video-hyperframes.md` were checked by reading the locally installed HyperFrames skill documentation and have not been run; the file lists what stays unverified.
+- The `npx hyperframes ...` commands in `extracted/video-track/references/video-hyperframes.md` were checked by reading the locally installed HyperFrames skill documentation and have not been run; the file lists what stays unverified.
