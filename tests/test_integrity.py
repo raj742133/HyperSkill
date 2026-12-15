@@ -164,9 +164,9 @@ class EvidenceTests(Base):
 
 
 class ConfirmTests(Base):
-    ITEMS = (("research", "go-no-go"), ("plan", "system-design-read"), ("plan", "architecture-explained"), ("launch", "promo-rendered"))
+    ITEMS = (("research", "go-no-go"), ("plan", "system-design-read"), ("plan", "architecture-explained"))
 
-    def test_the_four_things_only_a_person_can_know_are_marked(self):
+    def test_the_things_only_a_person_can_know_are_marked(self):
         with open(os.path.join(ROOT, "skills", "hyperskill", "gates.json"), encoding="utf-8") as f:
             marked = sorted((ph["id"], it["id"]) for ph in json.load(f)["phases"] for it in ph["gate"] if it.get("confirm"))
         self.assertEqual(marked, sorted(self.ITEMS))

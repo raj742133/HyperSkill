@@ -257,34 +257,10 @@
     ],
     "launch": [
       {
-        "slot": "video",
-        "need": "situational",
-        "when": "only if the launch needs a promo or demo video",
-        "why": "renders a video from a brief; our video file supplies brief and verification"
-      },
-      {
-        "slot": "video-captions",
-        "need": "situational",
-        "when": "only with a video that has speech",
-        "why": "captions rendered in sync"
-      },
-      {
-        "slot": "video-overlay",
-        "need": "situational",
-        "when": "only with a video that needs titles or callouts",
-        "why": "overlays on real footage"
-      },
-      {
-        "slot": "voiceover",
+        "slot": "promo-video",
         "need": "optional",
-        "when": "only with written consent for any cloned voice",
-        "why": "synthetic voice for narration; must be disclosed"
-      },
-      {
-        "slot": "video-analysis",
-        "need": "situational",
-        "when": "to verify your own rendered video",
-        "why": "frames and transcript prove the render says what the brief says"
+        "when": "only if the owner wants a promo video and their own video skill is installed",
+        "why": "video is a separate skill's job; this phase hands it the real screenshots, true claims and the call to action, and otherwise skips video"
       },
       {
         "slot": "copy-review",

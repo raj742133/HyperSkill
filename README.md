@@ -46,7 +46,7 @@ It exists because coding agents are good at saying "done". They are less good at
 | 4 | Ship | `hs-ship` | Git hygiene, CI/CD, tests that can fail, environments, rollback |
 | 5 | Harden | `hs-harden` | Threat model, independent security review, rate limits, caching |
 | 6 | Operate | `hs-operate` | Structured logs, error tracking, health checks, alerts and runbooks |
-| 7 | Launch | `hs-launch` | Pre-launch audit, legal pages, promo and product video |
+| 7 | Launch | `hs-launch` | Pre-launch audit, legal pages, launch copy and licences; hands any promo video to your own video skill if it is installed |
 | 8 | Scale | `hs-scale` | Load tests, measured optimisation, cost model |
 
 ### What makes it more than a checklist
@@ -188,7 +188,7 @@ HyperSkill's promise is that a pass means something, so the parts that record pa
 - **State is signed.** `state.json` carries an HMAC made with a secret in `.hyperskill/secret.key`. If the file is edited by hand or by anything other than a `hyperskill.py` command, every command refuses to run and the dashboard shows a banner with two choices: keep the change, or go back to the last copy HyperSkill wrote (`hyperskill.py repair --accept` or `--restore`; what you replaced is kept as `state.json.rejected`). A damaged file gets the same restore path instead of a traceback. Every save keeps the previous good copy.
 - **Claude cannot edit or read those files.** A hook refuses writes to `.hyperskill/`, reads of the keys, and shell commands that touch them unless the command is only a `hyperskill.py` call.
 - **Evidence has to be real.** A `--pass` that names a file that does not exist is refused, and a `--run` command that cannot fail (`true`, `echo ok`, `anything || true`) is refused. This does not prove the evidence is *good*, only that it is not invented out of nothing.
-- **What a person knows only a person can confirm.** Four checks (`go-no-go`, `system-design-read`, `architecture-explained`, `promo-rendered`) cannot be passed or waived by Claude until you press **Confirm** on them in the dashboard. With no person available, mark that with `config --unavailable human` and the check stays on the launch to-do list.
+- **What a person knows only a person can confirm.** Three checks (`go-no-go`, `system-design-read`, `architecture-explained`) cannot be passed or waived by Claude until you press **Confirm** on them in the dashboard. With no person available, mark that with `config --unavailable human` and the check stays on the launch to-do list.
 - **Checks before you push.** `scripts/check.sh` runs the tests, the plugin validator, shell and JavaScript syntax and checks that the generated site data is current. `scripts/install-git-hooks.sh` makes it run before every `git push`; `.github/workflows/ci.yml` runs the same script on GitHub when Actions is available.
 
 What this still does not cover: a determined agent with full shell access can find ways around a hook (the hook looks at the command text), the commands inside a backticked `--pass` evidence are not run, Windows and macOS have never been run on a real machine (a test checks that POSIX-only calls are guarded and that hooks find `python` as well as `python3`, but that is not the same as running it; the repository's GitHub Actions workflow, which would run the tests on both, fails before it starts and has never run), and anything running as you can read your key file.
@@ -201,7 +201,7 @@ What this still does not cover: a determined agent with full shell access can fi
 
 <sub>`skills/hyperfigure/examples/raptor-engine`.</sub>
 
-It is a capability that other phases call through the `explainer-figure` slot, not a tenth phase: the plan phase uses it to check an architecture can be explained, the product phase for docs and landing visuals, the launch phase for promo. It needs Node 20.10 or later, plus Chrome or Chromium for its checks, and it adds about 6.5 MB to the plugin (printable sheets and light builds are regenerated with its own scripts).
+It is a capability that other phases call through the `explainer-figure` slot, not a tenth phase: the plan phase uses it to check an architecture can be explained, the product phase for docs and landing visuals, the launch phase for the launch page. It needs Node 20.10 or later, plus Chrome or Chromium for its checks, and it adds about 6.5 MB to the plugin (printable sheets and light builds are regenerated with its own scripts).
 
 ## Install
 
@@ -271,7 +271,7 @@ Not verified, so do not rely on it yet:
 - **The picker's pictures are not all real products.** The Sitewright, font and Hyperfigure ones are recordings and renders. The design-tell, concept, fix, add-on, landing-pattern and style pictures are simplified illustrations drawn for this project.
 - The bundled third-party skills are copied unmodified. They were read at README level and scanned for risky patterns by `scripts/audit_packs.py` (results in [`docs/pack-audit.md`](docs/pack-audit.md): network calls, running programs, installs, credential reads, hidden text), which is a list of places to look, not an audit. The Karpathy guidelines repository ships no licence file (its README says MIT), which a lawyer may not accept.
 - "Used in the code" for a picked component is a text search, not proof that it renders well or in the right place.
-- The video instructions (`hs-launch`) were checked against the installed HyperFrames documentation, not executed.
+- HyperSkill no longer makes videos. The old video instructions are kept, unexecuted, in `extracted/video-track/` for a separate video skill.
 - Third-party skills are read at README level and not pinned to a version. Read a skill before enabling it; installed skills run with your agent's permissions.
 - The reference text was rewritten in original wording from guides that state no licence. That is not a legal clearance (see [`docs/sources.md`](docs/sources.md)).
 - Research in the example runs was read through search summaries; prices and caps there are unverified.

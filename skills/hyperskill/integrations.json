@@ -1006,6 +1006,21 @@
         "fonts are shown by name only: the board does not embed or fetch them",
         "a board shows decisions, it does not make them: the palette and logo must already be chosen"
       ]
+    },
+    "owner-video-skill": {
+      "name": "The owner's own video skill (separate from HyperSkill)",
+      "kind": "skill",
+      "license": "owner's own",
+      "policy": "recommended",
+      "detect": {
+        "skills": [
+          "video-skill"
+        ]
+      },
+      "provides": "Promo and product videos, owned outside HyperSkill. Launch hands it the brief and gets back the video path and its licence list.",
+      "risks": [
+        "not built yet: update detect.skills to the skill's real name once it exists"
+      ]
     }
   },
   "slots": {
@@ -1277,6 +1292,12 @@
         "hs-brand-board"
       ],
       "fallback": "a short docs/brand.md listing the logo file, the colours with their contrast ratios, the fonts and the do and don't rules"
+    },
+    "promo-video": {
+      "providers": [
+        "owner-video-skill"
+      ],
+      "fallback": "skip the promo video and say so; Launch is the go-live audit only"
     }
   }
 }
