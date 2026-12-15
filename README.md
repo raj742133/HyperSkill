@@ -279,7 +279,7 @@ Not verified, so do not rely on it yet:
 
 ```
 .claude-plugin/        plugin and marketplace manifests
-skills/hyperskill/     the main skill, gates.json (77 checks), integrations.json (the registry)
+skills/hyperskill/     the main skill, gates.json (80 checks), integrations.json (the registry)
 skills/hs-*/           one skill per phase, with references/
 skills/hs-watch/       read a video (frames, opening, captions, report); our own
 skills/hs-convert/     convert files with the installed tools; our own
