@@ -191,6 +191,10 @@ class ConfirmTests(Base):
         self.assertEqual(run(self.p, "gate", "research", "--confirm", "go-no-go", env={"HYPERSKILL_CONFIRM_KEY": "the-real-key"}).returncode, 0)
         self.assertIn("research/go-no-go", self.state()["confirmations"])
         r = run(self.p, "gate", "research", "--pass", "go-no-go", "--evidence", "docs/research.md: go, confirmed by the user")
+        self.assertNotEqual(r.returncode, 0, "the call must also be recorded as a decision")
+        self.assertIn("no decision is recorded", r.stderr)
+        run(self.p, "decide", "--title", "Build it", "--choice", "go", "--why", "demand is real", "--phase", "research")
+        r = run(self.p, "gate", "research", "--pass", "go-no-go", "--evidence", "docs/research.md: go, confirmed by the user")
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_only_items_that_need_it_can_be_confirmed(self):
@@ -200,9 +204,20 @@ class ConfirmTests(Base):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("does not need", r.stderr)
 
-    def test_when_no_person_is_available_the_existing_unavailable_route_still_works_and_is_recorded(self):
+    def test_marking_no_person_available_does_not_let_claude_waive_the_users_own_call(self):
         run(self.p, "config", "--unavailable", "human")
-        self.assertEqual(run(self.p, "gate", "research", "--waive-unavailable").returncode, 0)
+        r = run(self.p, "gate", "research", "--waive-unavailable")
+        self.assertEqual(r.returncode, 0)
+        self.assertIn("kept open: go-no-go", r.stdout)
+        self.assertNotIn("go-no-go", self.state()["phases"]["research"]["gate"])
+        self.assertNotEqual(run(self.p, "gate", "research", "--waive", "go-no-go", "--reason", "nobody here").returncode, 0)
+        self.assertNotIn("go-no-go", self.state()["phases"]["research"]["gate"])
+
+    def test_the_person_at_the_dashboard_can_still_waive_their_own_call_and_it_is_recorded(self):
+        with open(os.path.join(self.p, ".hyperskill", "live.key"), "w", encoding="utf-8") as f:
+            f.write("the-real-key")
+        run(self.p, "config", "--unavailable", "human")
+        self.assertEqual(run(self.p, "gate", "research", "--waive-unavailable", env={"HYPERSKILL_CONFIRM_KEY": "the-real-key"}).returncode, 0)
         rec = self.state()["phases"]["research"]["gate"]["go-no-go"]
         self.assertEqual(rec["state"], "waived")
         self.assertIn("human", rec["reason"])

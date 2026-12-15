@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from _auth import confirm_items, seed_docs  # noqa: E402
+from _auth import confirm_items, decide_core, research_ready, seed_docs  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "hyperskill.py")
@@ -56,9 +56,11 @@ class GateTests(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
 
     def test_full_walk_through_every_phase(self):
+        research_ready(self.p)
         for ph in gates():
             ids = ",".join(i["id"] for i in ph["gate"])
             confirm_items(self.p, ph["id"])
+            decide_core(self.p, ph["id"])
             self.assertEqual(run(self.p, "gate", ph["id"], "--pass", ids, "--evidence", "docs/evidence.md: ran `make check`, 12 tests pass").returncode, 0)
             r = run(self.p, "advance")
             self.assertEqual(r.returncode, 0, r.stderr)
@@ -66,6 +68,7 @@ class GateTests(unittest.TestCase):
         self.assertIn("pipeline complete", run(self.p, "status").stdout)
 
     def test_waived_items_clear_the_gate(self):
+        research_ready(self.p)
         ids = [i["id"] for i in gates()[0]["gate"]]
         confirm_items(self.p, "research")
         run(self.p, "gate", "research", "--pass", ",".join(ids[:-1]), "--evidence", "docs/evidence.md: ran `make check`, 12 tests pass")
@@ -79,6 +82,7 @@ class GateTests(unittest.TestCase):
         run(self.p, "skip", "foundation", "--reason", "static site")
         ids = ",".join(i["id"] for i in gates()[1]["gate"])
         confirm_items(self.p, "plan")
+        decide_core(self.p, "plan")
         run(self.p, "gate", "plan", "--pass", ids, "--evidence", "docs/evidence.md: ran `make check`, 12 tests pass")
         run(self.p, "advance")
         self.assertEqual(self.state()["current"], "product")
@@ -130,9 +134,27 @@ class DogfoodFixTests(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0, vague)
             self.assertIn("checkable", r.stderr)
         self.assertNotIn("problem-statement", self.state()["phases"]["research"]["gate"])
-        for good in ("docs/research.md section 1", "ran `npm test`: all green", "41 tests passed in the suite"):
+        for good in ("docs/research.md section 1", "41 tests passed in the suite", "see `docs/research.md`, section 1"):
             r = run(self.p, "gate", "research", "--pass", "problem-statement", "--evidence", good)
             self.assertEqual(r.returncode, 0, good + r.stderr)
+
+    def test_a_command_written_in_the_evidence_is_not_evidence_because_nothing_ran_it(self):
+        run(self.p, "init")
+        for unrun in ("ran `npm test`: all green", "see `curl https://example.com/x` output and more"):
+            r = run(self.p, "gate", "research", "--pass", "problem-statement", "--evidence", unrun)
+            self.assertNotEqual(r.returncode, 0, unrun)
+            self.assertIn("--run ID --cmd", r.stderr)
+        self.assertNotIn("problem-statement", self.state()["phases"]["research"]["gate"])
+
+    def test_a_backticked_file_must_exist_and_an_empty_file_is_not_evidence(self):
+        run(self.p, "init")
+        r = run(self.p, "gate", "research", "--pass", "problem-statement", "--evidence", "written up in `docs/nowhere.md` today")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("docs/nowhere.md", r.stderr)
+        open(os.path.join(self.p, "docs", "blank.md"), "w").close()
+        r = run(self.p, "gate", "research", "--pass", "problem-statement", "--evidence", "written up in docs/blank.md today")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("docs/blank.md (empty)", r.stderr)
 
     def test_negated_grep_without_a_guard_is_refused(self):
         run(self.p, "init")
@@ -333,7 +355,7 @@ class RunGateTests(unittest.TestCase):
         with open(os.path.join(self.p, ".hyperskill", "state.json"), encoding="utf-8") as f:
             rec = json.load(f)["phases"]["research"]["gate"]["problem-statement"]
         self.assertTrue(rec["ran"])
-        self.assertIn("test evidence", rec["evidence"])
+        self.assertIn("## 8. Recommendation", rec["evidence"])
 
     def test_failing_command_leaves_item_open(self):
         r = run(self.p, "gate", "research", "--run", "problem-statement", "--cmd", "exit 3")

@@ -19,7 +19,7 @@ Goal: decide whether to build, and what the smallest valuable version is, **befo
 ## Steps
 
 1. **Frame the idea.** One paragraph: who, what painful job, what they do today. Restate it to the user and get a yes.
-2. **Research in parallel.** Use the `deep-research` slot if installed (see `hyperskill/references/integrations.md`). When demand evidence is thin, `community-research` (last30days, opt-in) gathers what people said in the last 30 days with sources; treat it as evidence to weigh, not proof. `web-extraction` (Scrapling, opt-in) is for collecting public data in bulk within each site's terms, never for getting past bot protection. Otherwise spawn up to 4 `hs-researcher` agents, one per angle, in a single message:
+2. **Research in parallel.** Use the `deep-research` slot if installed (see `hyperskill/references/integrations.md`). When demand evidence is thin, `community-research` (last30days, opt-in) gathers what people said in the last 30 days with sources; treat it as evidence to weigh, not proof. `web-extraction` (Scrapling, opt-in) is for collecting public data in bulk within each site's terms, never for getting past bot protection. Otherwise use `hs-researcher` agents, one per angle. Run them one at a time unless the user has said parallel runs are fine: four at once can use up a usage limit quickly.
    - Alternatives and competitors (including spreadsheets and "do nothing")
    - Users and pain evidence (forums, reviews, job posts, communities)
    - Market size, pricing norms, and how competitors acquire customers
@@ -27,8 +27,10 @@ Goal: decide whether to build, and what the smallest valuable version is, **befo
    Each returns findings with **source URLs** and a confidence level. Instruct them to separate what a source says from what they infer.
 3. **Synthesise** into `docs/research.md` using `references/research-template.md`. Keep claims tied to sources; mark anything unsourced as an assumption.
 4. **Stress the idea.** List the 3-5 riskiest assumptions, and for each a cheap test (landing page, 5 interviews, a manual concierge version). Prefer tests that take days, not weeks.
-5. **Recommend** go / pivot / stop with reasons, plus a proposed v1 scope: the single workflow that must work, and a short list of what is out.
-6. **Record the decision** with `hyperskill.py decide` and ask the user to confirm.
+5. **Critique.** Hand `docs/research.md` to the `hs-reviewer` agent (read-only, fresh context) and ask it to argue why this fails: weak evidence, a stronger alternative, a risk you played down. Put each objection in section 7 with your answer, or mark it open. If an answer needs new evidence, go back to step 2 for that point only. Repeat until a pass raises nothing new.
+6. **Recommend** go / pivot / stop with reasons, plus a proposed v1 scope: the single workflow that must work, and a short list of what is out.
+7. **Record the decision** with `hyperskill.py decide --title ... --choice go|pivot|stop --why ...` and ask the user to confirm it in the dashboard.
+8. **Record the skill choices.** `hyperskill.py skills use deep-research --why ...` (say if you used the `hs-researcher` fallback) or `skills skip ... --why ...`. The phase does not advance while a core skill is undecided.
 
 ## Pitfalls
 
@@ -39,4 +41,14 @@ Goal: decide whether to build, and what the smallest valuable version is, **befo
 
 ## Gate
 
-Walk `hyperskill.py gate research`. Evidence for `alternatives-mapped` and `user-evidence` should be the URLs/quotes in `docs/research.md`.
+Walk `hyperskill.py gate research`. Each check reads its own section of `docs/research.md` before it can pass, whether by `--pass` or `--run`:
+
+| Check | What the file must show |
+|---|---|
+| `problem-statement` | Section 1 in your own words (who, the job, what they do today), not the template's prompts |
+| `alternatives-mapped` | At least 3 rows in section 3; every row other than do nothing / spreadsheet / manual has a link |
+| `user-evidence` | At least one row in section 2 with a link, or citing an interview note in the project (`docs/interviews/...`) |
+| `risks-listed` | At least 3 rows in section 6, each with a cheapest test |
+| `go-no-go` | Section 7 answers the critique, section 8 says go, pivot or stop, a research decision is recorded, and the user pressed Confirm |
+
+`go-no-go` is the user's call: marking a person unavailable does not waive it. Only they can waive it, from the dashboard.

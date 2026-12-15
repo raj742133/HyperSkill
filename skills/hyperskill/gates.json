@@ -15,10 +15,7 @@
         },
         {
           "id": "user-evidence",
-          "text": "At least one piece of evidence of real demand (quotes, threads, search volume, interviews), not just reasoning",
-          "needs": [
-            "human"
-          ]
+          "text": "At least one piece of evidence of real demand (quotes, threads, search volume, interviews) with a link or an interview note, not just reasoning"
         },
         {
           "id": "risks-listed",

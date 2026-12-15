@@ -14,7 +14,7 @@ SCRIPTS = os.path.join(ROOT, "scripts")
 sys.path.insert(0, SCRIPTS)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import _auth  # noqa: E402,F401  (signs test clients in to the dashboard)
-from _auth import confirm_items, seed_docs, write_state  # noqa: E402,F401
+from _auth import confirm_items, decide_core, seed_docs, write_state  # noqa: E402,F401
 import hs_live  # noqa: E402
 
 TRACKER = os.path.join(SCRIPTS, "hyperskill.py")
@@ -134,6 +134,7 @@ class SelectionTests(unittest.TestCase):
         tracker(self.p, "catalog", "select", "fixes/add-a-favicon")  # product phase
         ids = ",".join(i["id"] for i in json.load(open(os.path.join(ROOT, "skills", "hyperskill", "gates.json"), encoding="utf-8"))["phases"][0]["gate"])
         confirm_items(self.p, cur)
+        decide_core(self.p, cur)
         tracker(self.p, "gate", cur, "--waive", ids, "--reason", "test run")
         out = tracker(self.p, "advance").stdout
         self.assertIn("advanced: research -> plan", out)
@@ -147,6 +148,7 @@ class SelectionTests(unittest.TestCase):
         write_state(self.p, st)
         ids = ",".join(i["id"] for i in json.load(open(os.path.join(ROOT, "skills", "hyperskill", "gates.json"), encoding="utf-8"))["phases"][0]["gate"])
         confirm_items(self.p, "research")
+        decide_core(self.p, "research")
         tracker(self.p, "gate", "research", "--waive", ids, "--reason", "test run")
         r = tracker(self.p, "advance", check=False)
         self.assertNotEqual(r.returncode, 0)

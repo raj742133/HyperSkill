@@ -95,8 +95,9 @@ class LiveServerTests(unittest.TestCase):
 
     def test_state_changes_after_a_check_is_passed(self):
         os.makedirs(os.path.join(self.p, "docs"), exist_ok=True)
-        with open(os.path.join(self.p, "docs", "research.md"), "w", encoding="utf-8") as f:
-            f.write("risks\n")
+        with open(os.path.join(self.p, "docs", "research.md"), "w", encoding="utf-8") as f, \
+                open(os.path.join(_auth.FIXTURES, "research.md"), encoding="utf-8") as src:
+            f.write(src.read())  # the research gate reads the file's sections
         subprocess.run([sys.executable, TRACKER, "--root", self.p, "gate", "research", "--pass", "risks-listed", "--evidence", "docs/research.md section 6: 5 risks"], check=True, capture_output=True)
         st = json.loads(self.get("/live/state.json")[2])
         self.assertEqual(st["phases"][0]["done"], 1)

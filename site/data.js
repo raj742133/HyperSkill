@@ -6,7 +6,7 @@ window.HS = {
   "adoptItems": 0,
   "slots": 42,
   "providers": 38,
-  "tests": 412,
+  "tests": 428,
   "packs": 17,
   "picks": 822
  },
@@ -40,7 +40,7 @@ window.HS = {
     },
     {
      "id": "user-evidence",
-     "text": "At least one piece of evidence of real demand (quotes, threads, search volume, interviews), not just reasoning"
+     "text": "At least one piece of evidence of real demand (quotes, threads, search volume, interviews) with a link or an interview note, not just reasoning"
     },
     {
      "id": "risks-listed",
@@ -1049,7 +1049,7 @@ window.HS = {
   },
   {
    "cmd": "hyperskill gate research --run alternatives-mapped --cmd \"test -s docs/research.md\"",
-   "out": "error: command exited 1; 'alternatives-mapped' stays open.",
+   "out": "error: 'alternatives-mapped' cannot pass yet: docs/research.md does not exist yet: write it from skills/hs-research/references/research-template.md. Nothing recorded.",
    "ok": false
   },
   {

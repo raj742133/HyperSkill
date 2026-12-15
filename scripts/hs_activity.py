@@ -73,6 +73,31 @@ def _rotate(path):
         return  # nothing to rotate yet, or the file was moved by a concurrent writer
 
 
+# Files in .hyperskill/ that must never reach git: the signing key (whoever has it can forge passed checks), the dashboard's key,
+# the signature (it only matches this machine's key), backups, locks, half-written files, and the activity log (it names your files
+# and commands). state.json itself may be committed so a new session resumes; on another machine a person accepts it with `repair --accept`.
+IGNORED = ("secret.key", "live.key", "state.sig", "*.bak", "*.lock", "*.tmp", "activity.jsonl", "activity.1.jsonl", "live.json", "run.err", "inputs/")
+
+
+def ensure_gitignore(root):
+    """Write .hyperskill/.gitignore, or add the lines an older one is missing. Never raises."""
+    gi = os.path.join(root, ".hyperskill", ".gitignore")
+    try:
+        have = set()
+        if os.path.exists(gi):
+            with open(gi, encoding="utf-8") as f:
+                have = {ln.strip() for ln in f}
+        missing = [x for x in IGNORED if x not in have]
+        if not missing:
+            return
+        with open(gi, "a", encoding="utf-8") as f:
+            if not have:
+                f.write("# local to this machine: keys, signature, backups, locks and the activity log. Do not commit these.\n")
+            f.write("\n".join(missing) + "\n")
+    except OSError:
+        pass
+
+
 def append(root, type_, text="", **fields):
     """Append one event. Returns True when written. Never raises."""
     event = {"ts": now(), "type": type_, "text": redact(text)}
@@ -82,10 +107,7 @@ def append(root, type_, text="", **fields):
     try:
         d = os.path.join(root, ".hyperskill")
         os.makedirs(d, exist_ok=True)
-        gi = os.path.join(d, ".gitignore")
-        if not os.path.exists(gi):
-            with open(gi, "w", encoding="utf-8") as f:
-                f.write("# the activity log is local and may name your files and commands: do not commit it\n" + LOG_NAME + "\nactivity.1.jsonl\n")
+        ensure_gitignore(root)
         path = log_path(root)
         _rotate(path)
         fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o600)

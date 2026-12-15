@@ -28,9 +28,14 @@ _Date, author, confidence summary (high / medium / low) at the top._
 | Assumption | Why it could be false | Cheapest test | Pass condition |
 |---|---|---|---|
 
-## 7. Recommendation
+## 7. Critique (the case against)
+_A fresh reader (the hs-reviewer agent) argues why this fails. Answer each point here, or say it is still open._
+| Objection | Evidence for it | Our answer, or still open |
+|---|---|---|
+
+## 8. Recommendation
 - **Go / Pivot / Stop** and why
 - Proposed v1: the one workflow that must work
 - Explicitly out of v1
 
-## 8. Open questions for the owner
+## 9. Open questions for the owner
