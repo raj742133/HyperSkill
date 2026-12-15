@@ -19,10 +19,7 @@
     },
     {
      "id": "user-evidence",
-     "text": "At least one piece of evidence of real demand (quotes, threads, search volume, interviews), not just reasoning",
-     "needs": [
-      "human"
-     ]
+     "text": "At least one piece of evidence of real demand (quotes, threads, search volume, interviews) with a link or an interview note, not just reasoning"
     },
     {
      "id": "risks-listed",
@@ -83,6 +80,36 @@
     {
      "id": "scaffold-runs",
      "text": "Scaffold runs: dev server starts and /api/health responds"
+    }
+   ]
+  },
+  {
+   "id": "design",
+   "title": "Design (direction, tokens, screens)",
+   "skill": "hs-design",
+   "items": [
+    {
+     "id": "design-direction",
+     "text": "docs/design.md records the visual direction (style, type, colour, density, motion) and why it fits the product and its users, with the references it drew on"
+    },
+    {
+     "id": "design-tokens",
+     "text": "Design tokens (colour, type scale, spacing, radius, motion) are written down in one file the build will import, not scattered through mockups"
+    },
+    {
+     "id": "key-screens",
+     "text": "Every core screen in the plan is drawn as a static mockup in docs/design/ (HTML or images), including its empty and error states and a phone-width view"
+    },
+    {
+     "id": "contrast-measured",
+     "text": "Every text and focus-ring colour pair in the tokens was measured and passes (4.5:1 for text, 3:1 for large text and focus rings), light and dark if both exist"
+    },
+    {
+     "id": "design-approved",
+     "text": "The user looked at the mockups and approved the direction before any frontend code is written",
+     "needs": [
+      "human"
+     ]
     }
    ]
   },
@@ -174,7 +201,7 @@
   },
   {
    "id": "ship",
-   "title": "Ship (CI/CD, testing, hosting)",
+   "title": "Ship (CI/CD, testing, hosting, monitoring)",
    "skill": "hs-ship",
    "items": [
     {
@@ -235,6 +262,45 @@
      "needs": [
       "host"
      ]
+    },
+    {
+     "id": "structured-logs",
+     "text": "Structured JSON logs with request ID; one request traceable end to end"
+    },
+    {
+     "id": "redaction",
+     "text": "Searching the logs for 'password' and token values returns nothing"
+    },
+    {
+     "id": "error-tracker",
+     "text": "A staging error appears in the tracker with a readable stack trace within a minute",
+     "needs": [
+      "provider"
+     ]
+    },
+    {
+     "id": "no-silent-catch",
+     "text": "No empty or over-broad catch blocks remain"
+    },
+    {
+     "id": "health-real",
+     "text": "/api/health checks DB, cache and job system; a lightweight liveness endpoint exists"
+    },
+    {
+     "id": "alert-fires",
+     "text": "Stopping the staging database produces an alert within the defined time",
+     "needs": [
+      "provider",
+      "host"
+     ]
+    },
+    {
+     "id": "runbook-per-alert",
+     "text": "Every alert links to a runbook"
+    },
+    {
+     "id": "incident-process",
+     "text": "Status page and incident runbook exist"
     }
    ]
   },
@@ -278,54 +344,8 @@
    ]
   },
   {
-   "id": "operate",
-   "title": "Operate (logs, errors, monitoring)",
-   "skill": "hs-operate",
-   "items": [
-    {
-     "id": "structured-logs",
-     "text": "Structured JSON logs with request ID; one request traceable end to end"
-    },
-    {
-     "id": "redaction",
-     "text": "Searching the logs for 'password' and token values returns nothing"
-    },
-    {
-     "id": "error-tracker",
-     "text": "A staging error appears in the tracker with a readable stack trace within a minute",
-     "needs": [
-      "provider"
-     ]
-    },
-    {
-     "id": "no-silent-catch",
-     "text": "No empty or over-broad catch blocks remain"
-    },
-    {
-     "id": "health-real",
-     "text": "/api/health checks DB, cache and job system; a lightweight liveness endpoint exists"
-    },
-    {
-     "id": "alert-fires",
-     "text": "Stopping the staging database produces an alert within the defined time",
-     "needs": [
-      "provider",
-      "host"
-     ]
-    },
-    {
-     "id": "runbook-per-alert",
-     "text": "Every alert links to a runbook"
-    },
-    {
-     "id": "incident-process",
-     "text": "Status page and incident runbook exist"
-    }
-   ]
-  },
-  {
    "id": "launch",
-   "title": "Launch (promo and go-live audit)",
+   "title": "Launch (go-live audit)",
    "skill": "hs-launch",
    "items": [
     {
@@ -334,18 +354,11 @@
     },
     {
      "id": "claims-true",
-     "text": "Every claim in the promo copy matches something the product really does"
-    },
-    {
-     "id": "promo-rendered",
-     "text": "Promo video(s) rendered and played back end to end by the user",
-     "needs": [
-      "human"
-     ]
+     "text": "Every claim in the launch copy matches something the product really does"
     },
     {
      "id": "asset-licences",
-     "text": "Licences for fonts, music, sound effects and footage are checked and recorded"
+     "text": "Licences for fonts, icons, images and any other media used at launch are checked and recorded"
     },
     {
      "id": "prelaunch-audit",
@@ -355,7 +368,7 @@
   },
   {
    "id": "scale",
-   "title": "Scale",
+   "title": "Scale (optional)",
    "skill": "hs-scale",
    "items": [
     {
@@ -374,7 +387,8 @@
      "id": "cost-model",
      "text": "Monthly cost modelled at 10x and 100x users"
     }
-   ]
+   ],
+   "optional": true
   }
  ],
  "events": [

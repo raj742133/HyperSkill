@@ -1,9 +1,9 @@
 ---
 name: hs-harden
-description: HyperSkill phase 5 - threat modelling, independent security review, dependency audit, data protection, rate limiting, cost caps and safe caching. Use before any release, when handling user data or payments, when adding paid-API features, or when asked for a security or abuse review.
+description: HyperSkill phase 6 - threat modelling, independent security review, dependency audit, data protection, rate limiting, cost caps and safe caching. Use before any release, when handling user data or payments, when adding paid-API features, or when asked for a security or abuse review.
 ---
 
-# Phase 5 - Harden (security, rate limits, caching)
+# Phase 6 - Harden (security, rate limits, caching)
 
 Goal: assume the code was written by someone who built exactly what was asked and never thought like an attacker. Find what that missed. Detail: `references/harden-playbook.md` and `references/security-review.md`.
 

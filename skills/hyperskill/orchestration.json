@@ -263,6 +263,18 @@
         "need": "optional",
         "when": "for fixes large enough to need a written plan and tests first",
         "why": "structure for big changes"
+      },
+      {
+        "slot": "canary",
+        "need": "optional",
+        "when": "right after a deploy, if a canary tool is installed",
+        "why": "post-deploy checks catch regressions early"
+      },
+      {
+        "slot": "performance-audit",
+        "need": "situational",
+        "when": "when response times or page weight look wrong",
+        "why": "real traces, not guesses"
       }
     ],
     "harden": [
@@ -283,20 +295,6 @@
         "need": "optional",
         "when": "when the product ships a bundle or binary to users' machines (a web build, Electron app, mobile app)",
         "why": "what you ship is what an attacker reads: leaked secrets, published source maps and unexpected endpoints"
-      }
-    ],
-    "operate": [
-      {
-        "slot": "canary",
-        "need": "optional",
-        "when": "right after a deploy, if a canary tool is installed",
-        "why": "post-deploy checks catch regressions early"
-      },
-      {
-        "slot": "performance-audit",
-        "need": "situational",
-        "when": "when response times or page weight look wrong",
-        "why": "real traces, not guesses"
       }
     ],
     "launch": [

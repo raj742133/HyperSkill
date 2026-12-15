@@ -68,7 +68,8 @@ def build():
     gates = load("skills/hyperskill/gates.json")["phases"]
     reg = load("skills/hyperskill/integrations.json")
     phases = [{"id": p["id"], "title": p["title"], "skill": p["skill"], "slots": p.get("slots", []),
-               "gate": [{"id": g["id"], "text": g["text"]} for g in p["gate"] if not g.get("adopted")]} for p in gates]
+               "gate": [{"id": g["id"], "text": g["text"]} for g in p["gate"] if not g.get("adopted")],
+               **({"optional": True, "when": p.get("when", "")} if p.get("optional") else {})} for p in gates]
     providers = []
     for pid, v in reg["providers"].items():
         if v.get("builtin"):

@@ -19,6 +19,7 @@ Usage:
                                                     something this environment lacks (host, provider, device, human)
   hyperskill.py advance                             move to the next phase if the gate is clear
   hyperskill.py skip PHASE --reason TEXT            skip a whole phase (recorded)
+  hyperskill.py optin PHASE --reason TEXT           add an optional phase (scale) to the run: when the user asks or traffic grows
   hyperskill.py decide --title T --choice C --why W [--phase PHASE]
   hyperskill.py log TEXT
   hyperskill.py event TEXT [--kind building|testing|reviewing|waiting|done]
@@ -77,6 +78,10 @@ import hs_adopt as adoptmod  # noqa: E402
 import hs_e2e as e2emod  # noqa: E402
 import hs_research as research  # noqa: E402
 GATES_PATH = os.path.join(_HERE, "..", "skills", "hyperskill", "gates.json")
+# A phase id that no longer exists -> the phase its checks moved into. operate's logging, error-tracking, health, alert and runbook
+# checks became part of ship (after 0.2.0). load_state() carries an older project's records across; nothing recorded is dropped.
+MERGED_PHASES = {"operate": "ship"}
+PASSED_OVER = ("skipped", "optional", "done")  # statuses `advance` and `skip` step over on the way to the next phase
 INTEGRATIONS_PATH = os.path.join(_HERE, "..", "skills", "hyperskill", "integrations.json")
 
 
@@ -170,22 +175,94 @@ def load_state(root):
     st.setdefault("tenancy", "organization")
     st.setdefault("unavailable", [])
     st.setdefault("integrations", {"enabled": [], "disabled": []})
+    merge_old_phases(st)
     add_new_phases(st)
     return st
+
+
+def merge_old_phases(st, phases=None):
+    """A project started before two phases merged (operate into ship, after 0.2.0) keeps everything it recorded: gate records, picked checks,
+    helper tasks and skill decisions move to the phase that now holds them. If the old phase was skipped, its moved checks are waived
+    with that same reason; if it was the current phase, the merged phase is reopened so its moved checks are finished there.
+    In memory only, saved with the next change (like add_new_phases)."""
+    phases = phases or load_gates()
+    recs = st.setdefault("phases", {})
+    for old, new in MERGED_PHASES.items():
+        if old not in recs:
+            continue
+        rec = recs.pop(old)
+        target = recs.setdefault(new, {"status": "pending", "gate": {}})
+        gate = target.setdefault("gate", {})
+        for gid, r in rec.get("gate", {}).items():
+            gate.setdefault(gid, r)
+        moved = [i for i in phase_def(phases, new)["gate"] if i.get("from") == old]
+        when = now()
+        if rec.get("status") == "skipped":
+            why = "the %s phase was skipped before it merged into %s: %s" % (old, new, rec.get("reason", "no reason recorded"))
+            for item in moved:
+                if item["id"] not in gate and not item.get("confirm"):
+                    gate[item["id"]] = {"state": "waived", "reason": why, "at": when}
+        if st.get("current") == old:
+            if target.get("status") == "skipped":  # what was skipped stays a recorded decision, not an open check
+                why = "%s was skipped earlier: %s" % (new, target.get("reason", "no reason recorded"))
+                for item in phase_def(phases, new)["gate"]:
+                    if item.get("from") != old and item["id"] not in gate and not item.get("confirm"):
+                        gate[item["id"]] = {"state": "waived", "reason": why, "at": when}
+            st["current"] = new
+            target["status"] = "active"
+            target.pop("completed", None)
+            target["reopened"] = {"at": when, "why": "%s merged into %s; its checks are finished here" % (old, new)}
+        for e in st.get("extras", {}).values():
+            if e.get("phase") == old:
+                e["phase"] = new
+        for t in st.get("work", {}).get("tasks", []):
+            if t.get("phase") == old:
+                t["phase"] = new
+        for rec_p in st.get("pulled", []):
+            if rec_p.get("phase") == old:
+                rec_p["phase"] = new
+        plan = st.get("skillplan", {})
+        if old in plan:
+            into = plan.setdefault(new, {})
+            for slot, d in plan.pop(old).items():
+                into.setdefault(slot, d)
+        st.setdefault("migrations", []).append({"at": when, "what": "%s merged into %s" % (old, new)})
+    return st
+
+
+def next_phase(st, phases, after):
+    """The phase after `after` that still has work: skipped, optional (not added) and finished phases are stepped over."""
+    ids = [p["id"] for p in phases]
+    idx = ids.index(after) + 1
+    while idx < len(ids) and st["phases"][ids[idx]]["status"] in PASSED_OVER:
+        idx += 1
+    return ids[idx] if idx < len(ids) else None
+
+
+def optional_hint(phase):
+    return "optional: add it with `hyperskill.py optin %s --reason ...` %s" % (phase["id"], phase.get("when", "when it is needed"))
 
 
 def add_new_phases(st):
     """A project started before a phase existed (the design phase came after plan in 0.3) gets it here, in memory, saved with the
     next change: pending if the project has not reached that point yet, skipped with a reason if it is already past it."""
     phases = st.setdefault("phases", {})
-    ids = [p["id"] for p in load_gates()]
+    defs = load_gates()
+    ids = [p["id"] for p in defs]
     for i, pid in enumerate(ids):
+        optional = defs[i].get("optional")
         if pid in phases:
+            # a phase that became optional (scale, after 0.2.0) and that this project has not reached or added is optional from now on
+            if optional and phases[pid]["status"] == "pending" and not phases[pid].get("opted_in"):
+                phases[pid]["status"] = "optional"
             continue
         cur = st.get("current")
         past = cur is None or (cur in ids and ids.index(cur) > i)
-        phases[pid] = {"status": "skipped", "gate": {}, "reason": "added to HyperSkill after this project had passed this point"} \
-            if past else {"status": "pending", "gate": {}}
+        if optional:
+            phases[pid] = {"status": "optional", "gate": {}}
+        else:
+            phases[pid] = {"status": "skipped", "gate": {}, "reason": "added to HyperSkill after this project had passed this point"} \
+                if past else {"status": "pending", "gate": {}}
     return st
 
 
@@ -240,6 +317,8 @@ def phase_def(phases, pid):
     for p in phases:
         if p["id"] == pid:
             return p
+    if pid in MERGED_PHASES:
+        die("'%s' is now part of '%s' (its checks moved there): use %s." % (pid, MERGED_PHASES[pid], MERGED_PHASES[pid]))
     die("unknown phase '%s'. Valid: %s" % (pid, ", ".join(p["id"] for p in phases)))
 
 
@@ -410,7 +489,7 @@ def cmd_init(args):
         "tenancy": check_tenancy(args.tenancy) or "organization",
         "unavailable": parse_unavailable(args.unavailable) or [],
         "integrations": {"enabled": [], "disabled": []},
-        "phases": {p["id"]: {"status": "pending", "gate": {}} for p in phases},
+        "phases": {p["id"]: {"status": "optional" if p.get("optional") else "pending", "gate": {}} for p in phases},
         "decisions": [],
         "log": [],
     }
@@ -467,10 +546,12 @@ def cmd_status(args):
     for p in phases:
         ps = st["phases"][p["id"]]
         _, done, total = gate_summary(st, p)
-        marker = {"done": "[x]", "active": "[>]", "skipped": "[-]"}.get(ps["status"], "[ ]")
+        marker = {"done": "[x]", "active": "[>]", "skipped": "[-]", "optional": "[?]"}.get(ps["status"], "[ ]")
         extra = ""
         if ps["status"] == "skipped":
             extra = "  skipped: " + ps.get("reason", "")
+        elif ps["status"] == "optional":
+            extra = "  " + optional_hint(p)
         print("%s %-10s %-34s gate %d/%d%s" % (marker, p["id"], p["title"], done, total, extra))
     print("decisions recorded: %d" % len(st["decisions"]))
     print("tenancy: %s; unavailable here: %s" % (st["tenancy"], ", ".join(st["unavailable"]) or "(nothing)"))
@@ -761,9 +842,15 @@ def cmd_advance(args):
     st["phases"][cur["id"]]["status"] = "done"
     st["phases"][cur["id"]]["completed"] = now()
     ids = [p["id"] for p in phases]
-    idx = ids.index(cur["id"]) + 1
-    while idx < len(ids) and st["phases"][ids[idx]]["status"] == "skipped":
-        idx += 1
+    nxt = next_phase(st, phases, cur["id"])
+    for p in phases[ids.index(cur["id"]) + 1:(ids.index(nxt) if nxt else len(ids))]:
+        if st["phases"][p["id"]]["status"] != "optional":
+            continue
+        waiting = len(cat.open_extras(st, p["id"])) + len(workmod.open_tasks(st, p["id"]))
+        print("passed over %s (%s)%s" % (p["id"], optional_hint(p),
+                                         "; %d picked check%s or task%s wait there" % (waiting, "" if waiting == 1 else "s", "" if waiting == 1 else "s")
+                                         if waiting else ""))
+    idx = ids.index(nxt) if nxt else len(ids)
     if idx >= len(ids):
         st["current"] = None
         print("pipeline complete")
@@ -795,16 +882,39 @@ def cmd_skip(args):
     st["phases"][ph["id"]]["status"] = "skipped"
     st["phases"][ph["id"]]["reason"] = args.reason.strip()
     if st["current"] == ph["id"]:
-        ids = [p["id"] for p in phases]
-        idx = ids.index(ph["id"]) + 1
-        while idx < len(ids) and st["phases"][ids[idx]]["status"] == "skipped":
-            idx += 1
-        st["current"] = ids[idx] if idx < len(ids) else None
+        st["current"] = next_phase(st, phases, ph["id"])
         if st["current"]:
             st["phases"][st["current"]]["status"] = "active"
     save_state(args.root, st)
     activity.append(args.root, "skip", "Skipped %s" % ph["id"], phase=ph["id"], reason=args.reason.strip())
     print("skipped %s; current: %s" % (ph["id"], st["current"]))
+
+
+def cmd_optin(args):
+    """Add an optional phase (scale) to this project's run. Its checks are then gated like any other phase."""
+    phases = load_gates()
+    st = load_state(args.root)
+    ph = phase_def(phases, args.phase)
+    if not ph.get("optional"):
+        die("'%s' is not optional: it is part of every run." % ph["id"])
+    if not args.reason or not args.reason.strip():
+        die("--reason is required: say why this phase is needed now (the user asked, traffic grew, ...).")
+    rec = st["phases"][ph["id"]]
+    if rec["status"] in ("done", "active"):
+        die("'%s' is already %s." % (ph["id"], "finished" if rec["status"] == "done" else "the current phase"))
+    ids = [p["id"] for p in phases]
+    if st["current"] and ids.index(ph["id"]) < ids.index(st["current"]):
+        die("'%s' comes before the current phase (%s); finish the run first, then add it." % (ph["id"], st["current"]))
+    rec["opted_in"] = {"at": now(), "reason": args.reason.strip()}
+    rec.pop("reason", None)
+    if st["current"] is None:
+        st["current"] = ph["id"]
+        rec["status"] = "active"
+    else:
+        rec["status"] = "pending"
+    save_state(args.root, st)
+    activity.append(args.root, "optin", "Added %s: %s" % (ph["id"], args.reason.strip()), phase=ph["id"], reason=args.reason.strip())
+    print("added %s (%s); current: %s" % (ph["id"], args.reason.strip(), st["current"]))
 
 
 def slugify(text):
@@ -1479,6 +1589,11 @@ def build_parser():
     p.add_argument("phase")
     p.add_argument("--reason")
     p.set_defaults(fn=cmd_skip)
+
+    p = sub.add_parser("optin", help="add an optional phase (scale) to the run, with the reason it is needed now")
+    p.add_argument("phase")
+    p.add_argument("--reason")
+    p.set_defaults(fn=cmd_optin)
 
     p = sub.add_parser("decide")
     p.add_argument("--title", required=True)

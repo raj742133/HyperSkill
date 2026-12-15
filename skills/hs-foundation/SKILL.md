@@ -1,9 +1,9 @@
 ---
 name: hs-foundation
-description: HyperSkill phase 2 - build the data layer, authentication, authorisation and API conventions with multi-tenant safety. Use for database schema and migrations, file storage, login/permissions, role-based access, REST/tRPC endpoints, background jobs, or payments/webhooks.
+description: HyperSkill phase 3 - build the data layer, authentication, authorisation and API conventions with multi-tenant safety. Use for database schema and migrations, file storage, login/permissions, role-based access, REST/tRPC endpoints, background jobs, or payments/webhooks.
 ---
 
-# Phase 2 - Foundation (database, auth, API)
+# Phase 3 - Foundation (database, auth, API)
 
 Goal: a backend where **tenant isolation, authorisation and validation are structural**, not remembered per endpoint. Read `references/foundation-playbook.md` for the layer-by-layer detail.
 

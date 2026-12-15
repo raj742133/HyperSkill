@@ -77,7 +77,7 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(r["design-direction"]["need"], "core")
         self.assertEqual(r["implementation-discipline"]["status"], "ask")
         self.assertEqual(self.rows("harden")["security-audit"]["status"], "pull")
-        self.assertEqual(self.rows("operate")["canary"]["status"], "install", "gstack is opt-in and not bundled: the user installs it")
+        self.assertEqual(self.rows("ship")["canary"]["status"], "install", "gstack is opt-in and not bundled: the user installs it")
         self.assertEqual(self.rows("scale")["parallel-terminals"]["status"], "install")
 
     def test_pulling_a_recommended_skill_installs_it_and_makes_it_ready(self):

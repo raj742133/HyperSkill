@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**Fewer phases**
+
+- The run is now `research, plan, design, foundation, product, ship, harden, launch`, with `scale` optional.
+- Operate is merged into ship: its eight checks (structured logs, redaction, error tracker, no silent catch, real health checks, an alert that fires, a runbook per alert, an incident process) and its slots (`canary`, `performance-audit`) are part of the ship gate, and `hs-ship` carries its steps and `references/monitoring-playbook.md`. `hs-operate` is gone; `gate operate` says where its checks went.
+- Scale is optional: `advance` passes over it and the pipeline completes after launch. `hyperskill.py optin scale --reason ...` adds it (before or after completion); `skip scale` drops it again. `status` and the dashboard show it as optional.
+- Existing projects keep every record. The first time the tracker reads an older state it moves operate's results, picked checks, helper tasks and skill decisions into ship; an operate phase that was skipped has its moved checks waived with the same reason; a project that was in operate is put back in ship to finish them. A scale phase not reached yet becomes optional.
+- Phase numbers in the skills follow the new order (design 2, foundation 3, product 4, ship 5, harden 6).
+
 **Research phase**
 
 - The research gate reads `docs/research.md`: each check looks at its own section (problem in your own words, at least 3 alternatives with links, demand evidence with a link or an interview note, at least 3 risks with a cheapest test, a critique and a go / pivot / stop verdict). An empty file or the bare template passes nothing, by `--pass` or `--run`, and `advance` checks again that what passed still holds.

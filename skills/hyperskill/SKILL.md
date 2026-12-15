@@ -1,6 +1,6 @@
 ---
 name: hyperskill
-description: Orchestrates a product from idea to shipped, monitored and promoted - research, planning, design, data/auth/API, frontend, CI/CD and testing, hardening, operations, go-live audit and scaling. Use when the user wants to build or ship a SaaS or web product end to end, says "hyperskill", asks "what's next" on a project, or wants to resume a staged build. Routes to the phase skills (hs-research ... hs-scale), calls the design pack in the design phase, and enforces a verification gate before each phase advances.
+description: Orchestrates a product from idea to shipped, monitored and promoted - research, planning, design, data/auth/API, frontend, shipping with CI/CD, testing and monitoring, hardening, go-live audit, and scaling only when it is needed. Use when the user wants to build or ship a SaaS or web product end to end, says "hyperskill", asks "what's next" on a project, or wants to resume a staged build. Routes to the phase skills (hs-research ... hs-scale), calls the design pack in the design phase, and enforces a verification gate before each phase advances.
 ---
 
 # HyperSkill orchestrator
@@ -17,6 +17,15 @@ python3 <plugin>/scripts/hyperskill.py status
 
 - No state yet -> this is a new project. Ask for a one-paragraph description of the idea, then `init --name <project>`.
 - State exists -> resume at `current`. Show the user the status table in one glance, then continue.
+
+## 0b. The phases
+
+`research -> plan -> design -> foundation -> product -> ship -> harden -> launch`, then `scale` only when it is needed.
+
+- **design** calls the design pack (section 1a); **product** builds the screens from the approved design.
+- **ship** includes monitoring: structured logs, error tracking, health checks, alerts, runbooks and the incident process (they were a separate operate phase; a project started then has its records moved into ship automatically).
+- **launch** is the go-live checklist, then hands any promo video to the owner's separate video skill.
+- **scale is optional.** The run is complete after launch; `advance` passes over scale and says so. Add it with `hyperskill.py optin scale --reason ...` only when the user asks or real traffic grows (latency degrades, costs climb, a launch spike is coming). Do not suggest it for small apps. Once added it is gated like any phase; `skip scale --reason ...` drops it again.
 
 ## 1. The loop (per phase)
 
@@ -115,7 +124,7 @@ Every build task follows `references/working-loop.md`: read project files, plan,
 ## 5. Adapting to the project
 
 - Not a SaaS (CLI, library, mobile app, static site)? Skip phases that do not apply with `hyperskill.py skip <phase> --reason ...` and say why. Never skip security or testing.
-- Tiny prototype? Say so, keep the phases but shorten them; the gates still apply to anything that will face real users.
+- Tiny prototype? Say so, keep the phases but shorten them; the gates still apply to anything that will face real users. Scale is already left out unless it is added.
 - Resuming mid-project with existing code? Run phase `plan` in "audit" mode: document what exists before changing it.
 
 ## 6. Commands

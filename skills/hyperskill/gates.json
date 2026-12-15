@@ -290,7 +290,7 @@
     },
     {
       "id": "ship",
-      "title": "Ship (CI/CD, testing, hosting)",
+      "title": "Ship (CI/CD, testing, hosting, monitoring)",
       "skill": "hs-ship",
       "gate": [
         {
@@ -351,6 +351,62 @@
           "needs": [
             "host"
           ]
+        },
+        {
+          "id": "structured-logs",
+          "text": "Structured JSON logs with request ID, user_id and organization_id; one request traceable end to end",
+          "tenancy": [
+            "organization",
+            "user",
+            "none"
+          ],
+          "text_by_tenancy": {
+            "user": "Structured JSON logs with request ID and user_id; one request traceable end to end",
+            "none": "Structured JSON logs with request ID; one request traceable end to end"
+          },
+          "from": "operate"
+        },
+        {
+          "id": "redaction",
+          "text": "Searching the logs for 'password' and token values returns nothing",
+          "from": "operate"
+        },
+        {
+          "id": "error-tracker",
+          "text": "A staging error appears in the tracker with a readable stack trace within a minute",
+          "needs": [
+            "provider"
+          ],
+          "from": "operate"
+        },
+        {
+          "id": "no-silent-catch",
+          "text": "No empty or over-broad catch blocks remain",
+          "from": "operate"
+        },
+        {
+          "id": "health-real",
+          "text": "/api/health checks DB, cache and job system; a lightweight liveness endpoint exists",
+          "from": "operate"
+        },
+        {
+          "id": "alert-fires",
+          "text": "Stopping the staging database produces an alert within the defined time",
+          "needs": [
+            "provider",
+            "host"
+          ],
+          "from": "operate"
+        },
+        {
+          "id": "runbook-per-alert",
+          "text": "Every alert links to a runbook",
+          "from": "operate"
+        },
+        {
+          "id": "incident-process",
+          "text": "Status page and incident runbook exist",
+          "from": "operate"
         }
       ],
       "slots": [
@@ -358,7 +414,9 @@
         "qa-browser",
         "release",
         "browser-verify",
-        "implementation-discipline"
+        "implementation-discipline",
+        "canary",
+        "performance-audit"
       ]
     },
     {
@@ -424,65 +482,6 @@
       ]
     },
     {
-      "id": "operate",
-      "title": "Operate (logs, errors, monitoring)",
-      "skill": "hs-operate",
-      "gate": [
-        {
-          "id": "structured-logs",
-          "text": "Structured JSON logs with request ID, user_id and organization_id; one request traceable end to end",
-          "tenancy": [
-            "organization",
-            "user",
-            "none"
-          ],
-          "text_by_tenancy": {
-            "user": "Structured JSON logs with request ID and user_id; one request traceable end to end",
-            "none": "Structured JSON logs with request ID; one request traceable end to end"
-          }
-        },
-        {
-          "id": "redaction",
-          "text": "Searching the logs for 'password' and token values returns nothing"
-        },
-        {
-          "id": "error-tracker",
-          "text": "A staging error appears in the tracker with a readable stack trace within a minute",
-          "needs": [
-            "provider"
-          ]
-        },
-        {
-          "id": "no-silent-catch",
-          "text": "No empty or over-broad catch blocks remain"
-        },
-        {
-          "id": "health-real",
-          "text": "/api/health checks DB, cache and job system; a lightweight liveness endpoint exists"
-        },
-        {
-          "id": "alert-fires",
-          "text": "Stopping the staging database produces an alert within the defined time",
-          "needs": [
-            "provider",
-            "host"
-          ]
-        },
-        {
-          "id": "runbook-per-alert",
-          "text": "Every alert links to a runbook"
-        },
-        {
-          "id": "incident-process",
-          "text": "Status page and incident runbook exist"
-        }
-      ],
-      "slots": [
-        "canary",
-        "performance-audit"
-      ]
-    },
-    {
       "id": "launch",
       "title": "Launch (go-live audit)",
       "skill": "hs-launch",
@@ -514,7 +513,7 @@
     },
     {
       "id": "scale",
-      "title": "Scale",
+      "title": "Scale (optional)",
       "skill": "hs-scale",
       "gate": [
         {
@@ -539,11 +538,15 @@
         "parallel-terminals",
         "retro",
         "task-agents"
-      ]
+      ],
+      "optional": true,
+      "when": "when the user asks, or when real traffic grows (latency degrades, costs climb, a launch spike is coming)"
     }
   ],
   "_notes": {
     "needs": "host = a deployment target/account, provider = a third-party account (tracker, alerting, billing), device = real hardware, human = a person must read or confirm. `config --unavailable ...` + `gate PHASE --waive-unavailable` records these as waived in one step.",
-    "tenancy": "Item applies only for the listed tenancies (organization | user | none). Others show as n/a and do not block. text_by_tenancy swaps the wording."
+    "tenancy": "Item applies only for the listed tenancies (organization | user | none). Others show as n/a and do not block. text_by_tenancy swaps the wording.",
+    "from": "Where an item used to live before phases were merged (operate's logging, error-tracking, health, alert and runbook checks moved into ship after 0.2.0). Informational; the item counts in the phase it is in now.",
+    "optional": "An optional phase is not part of the required pipeline: advance passes over it and the pipeline completes without it. `hyperskill.py optin PHASE --reason TEXT` adds it (before or after completion); its checks are then gated like any other."
   }
 }

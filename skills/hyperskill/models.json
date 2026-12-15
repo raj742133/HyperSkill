@@ -29,17 +29,12 @@
     "ship": {
       "model": "sonnet",
       "effort": "medium",
-      "why": "CI, environments and rollbacks are routine once decided; the gates verify the result."
+      "why": "CI, environments, rollbacks, logging and alerts are routine once decided; the gates verify the result."
     },
     "harden": {
       "model": "opus",
       "effort": "high",
       "why": "A security review that misses something is worse than a slow one; use the strongest setting you have."
-    },
-    "operate": {
-      "model": "sonnet",
-      "effort": "medium",
-      "why": "Logging, health checks and alerts are well-trodden patterns."
     },
     "launch": {
       "model": "sonnet",
@@ -49,7 +44,7 @@
     "scale": {
       "model": "sonnet",
       "effort": "high",
-      "why": "Finding a real bottleneck from measurements takes careful reasoning, but the build steps are small."
+      "why": "Optional, run only when asked or when traffic grows. Finding a real bottleneck from measurements takes careful reasoning, but the build steps are small."
     }
   },
   "tasks": [

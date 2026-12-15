@@ -14,7 +14,7 @@ MAX_TEXT = 240
 
 # Event types the dashboard knows how to draw. Anything else is shown as a plain note.
 TYPES = (
-    "init", "config", "progress", "note", "decision", "advance", "skip",
+    "init", "config", "progress", "note", "decision", "advance", "skip", "optin",
     "gate_pass", "gate_waive", "check_failed", "refused",
     "file", "command", "test", "agent", "skill",
 )

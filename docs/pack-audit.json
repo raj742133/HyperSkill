@@ -191,18 +191,6 @@
    "obfuscation": 0
   }
  },
- "skills/hs-operate": {
-  "files": 2,
-  "counts": {
-   "network": 0,
-   "run-programs": 0,
-   "dynamic-code": 0,
-   "download-and-run": 0,
-   "credentials": 0,
-   "writes-outside": 0,
-   "obfuscation": 0
-  }
- },
  "skills/hs-plan": {
   "files": 3,
   "counts": {
@@ -252,7 +240,7 @@
   }
  },
  "skills/hs-ship": {
-  "files": 2,
+  "files": 3,
   "counts": {
    "network": 0,
    "run-programs": 0,
