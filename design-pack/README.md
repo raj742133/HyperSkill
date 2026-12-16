@@ -21,6 +21,8 @@ Install: `/plugin install hyperskill-design@hyperskill` (same marketplace as Hyp
 
 `skills/hyperskill-design` is new: the router HyperSkill loads, which says which skill does each job.
 
+`skills/hs-design-system` is the design system itself (added Dec 16): role-based tokens for light and dark, a type scale, spacing, radius and spring motion in one generated `tokens.css`, a `DESIGN.md`, specs for every core component and a gallery of them in every state, plus `ds.py` to derive a palette from one brand colour, measure every pair, and pull credited references from the Sitepeel DESIGN.md library (index bundled, CC BY 4.0). The design phase writes each project's tokens from it; the front-end phase builds only from them.
+
 ## What stayed in HyperSkill, and why
 
 - **Hyperfigure** (`skills/hyperfigure`): explainer figures for ideas and architecture in plan and launch, not the product's own UI.
@@ -32,4 +34,4 @@ UI UX Pro Max is no longer bundled anywhere: it was removed from HyperSkill alon
 
 ## Licences
 
-The pack's own skills are MIT, like HyperSkill. Each vendored pack keeps its upstream licence and a `NOTICE.md` with the commit it was copied from; `packs/manifest.json` lists them and `scripts/vendor_packs.py` rebuilds them.
+The pack's own skills are MIT, like HyperSkill. `skills/hs-design-system/library/` holds the Sitepeel DESIGN.md library's index under CC BY 4.0, credited in its `NOTICE.md`. Each vendored pack keeps its upstream licence and a `NOTICE.md` with the commit it was copied from; `packs/manifest.json` lists them and `scripts/vendor_packs.py` rebuilds them.

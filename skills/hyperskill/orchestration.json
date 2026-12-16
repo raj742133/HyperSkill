@@ -79,6 +79,12 @@
         "why": "one written direction stops the build from drifting into a generic look"
       },
       {
+        "slot": "design-system",
+        "need": "core",
+        "when": "once the direction is chosen, before any mockup",
+        "why": "the project starts from HyperSkill's own design system: its DESIGN.md and one tokens file, with the direction's values written into fixed roles and every colour pair measured"
+      },
+      {
         "slot": "design-reference",
         "need": "optional",
         "when": "when the owner has products or screenshots they want it to feel like",
@@ -153,6 +159,12 @@
         "need": "core",
         "when": "before any pixels, once per project (one design voice only)",
         "why": "sets the look and dials so the UI is a decision, not a default"
+      },
+      {
+        "slot": "design-system",
+        "need": "core",
+        "when": "before the first component",
+        "why": "the build imports the project's tokens.css and builds the base components from the design system's specs, so no screen invents its own values"
       },
       {
         "slot": "design-reference",

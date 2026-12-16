@@ -4,14 +4,14 @@ window.HS = {
   "phases": 9,
   "gateItems": 76,
   "adoptItems": 0,
-  "slots": 42,
-  "providers": 43,
-  "tests": 439,
+  "slots": 43,
+  "providers": 44,
+  "tests": 455,
   "packs": 15,
   "picks": 283
  },
  "policyCounts": {
-  "recommended": 18,
+  "recommended": 19,
   "opt-in": 17,
   "blocked-if-commercial": 1,
   "reference-only": 5,
@@ -109,6 +109,7 @@ window.HS = {
    "slots": [
     "design-pack",
     "design-direction",
+    "design-system",
     "design-reference",
     "icons",
     "animation",
@@ -203,6 +204,7 @@ window.HS = {
    "skill": "hs-product",
    "slots": [
     "design-direction",
+    "design-system",
     "animation",
     "design-critique",
     "browser-verify",
@@ -1047,6 +1049,22 @@ window.HS = {
     "measures declared and computed colours only: gradients, images and opacity tricks are listed as not measured",
     "contrast is one part of accessibility; the checklist still has to be walked by hand",
     "page checks need a Chrome-family browser and run a temporary copy of the page"
+   ]
+  },
+  {
+   "id": "hs-design-system",
+   "name": "hs-design-system (bundled)",
+   "repo": "",
+   "kind": "skill",
+   "license": "MIT",
+   "policy": "recommended",
+   "slots": [
+    "design-system"
+   ],
+   "risks": [
+    "default values are a neutral start, not a brand: a project's direction must replace them",
+    "contrast covers the token pairs; text over images, gradients or opacity still needs page_contrast.py on the built page",
+    "library DESIGN.md files measure public sites and are references, not permission to copy a brand"
    ]
   },
   {
