@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+**Design system**
+
+- New `hs-design-system` in the design pack: HyperSkill's own design system. Role-based colour tokens for light and dark (with a light island), a 1.25 type scale, 4px spacing, radius, shadows, durations and three springs (sampled into CSS `linear()`), all in `tokens/tokens.json` and generated into one `tokens.css` and a `DESIGN.md` (the format Google published with Stitch).
+- Specs for 24 components with their states, motion and accessibility, a gallery page of them in every state, light and dark, built only from the tokens, a polish pass, and credit for the 29 saved design posts the rules came from.
+- `ds.py`: `build`/`--check`, `contrast` (every role pair, 0 failures in both themes), `palette --brand HEX` (golden-ratio rule, then each role pushed until it passes), `find` and `ref` over the Sitepeel DESIGN.md library (index bundled under CC BY 4.0, credited; single files downloaded on request with the credit on top), `init` and `--project` for a project's own copy.
+- The design phase writes each project's `DESIGN.md` and `design/tokens.css` from it (new `design-system` slot in design and product); the front-end phase builds only from those.
+
 **Fewer phases**
 
 - The run is now `research, plan, design, foundation, product, ship, harden, launch`, with `scale` optional.

@@ -64,6 +64,7 @@ Then record the decision, because the dashboard shows it and the next session re
 | ship (monitoring) | canary, performance-audit | gstack `/canary` (opt-in); Chrome DevTools traces | Post-deploy checks and real perf traces |
 | launch | promo-video | The owner's own video skill (separate, not bundled) | Optional hand-off: Launch gives it the brief and real screenshots; if it is not installed, Launch skips video |
 | launch, product | copy-review | SlopMonster local checker; Humanizer (opt-in) for a rewrite pass, one of the two | Check README/landing/launch copy for AI-writing patterns; claims still must be true |
+| design, product | design-system | `hs-design-system` (bundled in the design pack) | The base tokens, DESIGN.md and component specs every front end starts from; the direction replaces values, never roles; contrast of every role pair measured |
 | product | logo-design | `hs-logo` (bundled) | One idea, audited and tested at 16 px and in one colour, then the favicon, app-icon and manifest set |
 | product, launch | file-convert | `hs-convert` (bundled) | Convert an asset with the right installed tool, never overwriting |
 | (none) | video, video-captions, video-overlay, voiceover, video-continuous | HyperFrames, Hypit, Qwen3-TTS, onetake | No phase uses these since the video work moved out of Launch (see `extracted/video-track/`). Kept so the resolver still knows their licences; onetake stays **blocked for commercial projects** |

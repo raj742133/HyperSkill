@@ -144,6 +144,7 @@
       "slots": [
         "design-pack",
         "design-direction",
+        "design-system",
         "design-reference",
         "icons",
         "animation",
@@ -273,6 +274,7 @@
       ],
       "slots": [
         "design-direction",
+        "design-system",
         "animation",
         "design-critique",
         "browser-verify",
