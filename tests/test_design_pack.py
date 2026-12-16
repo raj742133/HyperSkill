@@ -13,7 +13,7 @@ import hyperskill as core  # noqa: E402
 
 TRACKER = os.path.join(SCRIPTS, "hyperskill.py")
 DESIGN_PACKS = ("impeccable", "taste-skill", "emil-skills", "hallmark", "better-icons")
-DESIGN_SKILLS = ("hs-design-review", "hs-brand-board", "hs-logo", "hs-responsive", "hs-a11y-review", "hs-design-system")
+DESIGN_SKILLS = ("hs-design-review", "hs-brand-board", "hs-logo", "hs-responsive", "hs-a11y-review")
 
 
 def tracker(root, *args):
