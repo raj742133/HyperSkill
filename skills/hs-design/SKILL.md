@@ -13,7 +13,7 @@ HyperSkill stays the conductor here: this phase does not design anything itself.
 
 Run `hyperskill.py integrations resolve design-pack`.
 
-- **It resolves to `hyperskill-design`** (the design pack plugin is installed): load the `hyperskill-design` skill and follow it. It says which of its skills to use for each gate item below (direction, tokens, mockups, critique, contrast, phone width, logo, brand board). The tokens come from the pack's design system, `hs-design-system`: the project gets its `DESIGN.md` and `design/tokens.css` from it, with the direction's values. Its advice ranks below the owner and below the gate, as for any external skill.
+- **It resolves to `hyperskill-design`** (the design pack plugin is installed): load the `hyperskill-design` skill and follow it. It says which of its skills to use for each gate item below (direction, tokens, mockups, critique, contrast, phone width, logo, brand board). Its advice ranks below the owner and below the gate, as for any external skill.
 - **It does not resolve, but the pack is bundled** (`design-pack/` sits next to this plugin): offer it once. The owner either installs the plugin (`/plugin install hyperskill-design@hyperskill`) or pulls single skills for this phase only (`hyperskill.py skills pull hs-logo`, `impeccable`, `taste-skill` ...). Record the choice with `skills use|skip design-pack --why ...`.
 - **Neither** (the owner said no, or the pack is not there): use the fallback below. The gate is the same either way.
 
@@ -22,7 +22,7 @@ Run `hyperskill.py integrations resolve design-pack`.
 Work from `../hs-product/references/design-system.md`: "Direction before pixels", "Tokens", "Motion" and "Screen checklist". Resolve each other design slot on its own (`hyperskill.py integrations phase design`) and use what is installed; otherwise do it by hand:
 
 1. Ask for 2-3 reference products or screenshots; never invent a look. Write the direction to `docs/design.md`.
-2. Write the tokens (colour with roles, type scale, spacing, radius, motion) to one file the build will import. If only the design system can be pulled (`hyperskill.py skills pull hs-design-system`), start from it.
+2. Write the tokens (colour with roles, type scale, spacing, radius, motion) to one file the build will import.
 3. Mock up each core screen from `docs/system-design.md` as static HTML in `docs/design/`, with its empty and error state and a phone-width view.
 4. Measure every text and focus colour pair (WCAG relative luminance; 4.5:1 text, 3:1 large text and focus rings) and record the ratios in `docs/design.md`.
 5. Critique the mockups against the screen checklist, rank what you find, fix the blocking items.

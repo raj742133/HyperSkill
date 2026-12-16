@@ -884,28 +884,6 @@
       ],
       "pack": "design-pack"
     },
-    "hs-design-system": {
-      "name": "hs-design-system (bundled)",
-      "kind": "skill",
-      "license": "MIT",
-      "policy": "recommended",
-      "install": [
-        "bundled in the design pack at design-pack/skills/hs-design-system"
-      ],
-      "detect": {
-        "skills": [
-          "hs-design-system"
-        ]
-      },
-      "provides": "HyperSkill's own design system in the DESIGN.md format: role-based colour tokens for light and dark, a 1.25 type scale, 4px spacing, radius, shadows and spring motion, one generated tokens.css, specs and a gallery for every core component in every state, a palette derived from one brand colour, measured contrast for every role pair, and credited references from the Sitepeel DESIGN.md library.",
-      "vetted": "2026-12-16: written for this project. Bundles the Sitepeel DESIGN.md library's index (Josephbadigar/design-md, CC BY 4.0, credited) and downloads single DESIGN.md files only on request, each saved with the credit. Ideas from 29 saved design posts are credited in references/sources.md; no code was copied from them. Tested with the stdlib scripts; the gallery was not rendered in a browser here.",
-      "risks": [
-        "default values are a neutral start, not a brand: a project's direction must replace them",
-        "contrast covers the token pairs; text over images, gradients or opacity still needs page_contrast.py on the built page",
-        "library DESIGN.md files measure public sites and are references, not permission to copy a brand"
-      ],
-      "pack": "design-pack"
-    },
     "hs-responsive": {
       "name": "hs-responsive (bundled)",
       "kind": "skill",
@@ -1296,12 +1274,6 @@
         "hyperskill-design"
       ],
       "fallback": "the fallback route in skills/hs-design/SKILL.md: skills/hs-product/references/design-system.md, then each design slot on its own"
-    },
-    "design-system": {
-      "providers": [
-        "hs-design-system"
-      ],
-      "fallback": "the Tokens, Components and Motion sections of skills/hs-product/references/design-system.md"
     }
   }
 }
